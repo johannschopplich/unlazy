@@ -45,6 +45,7 @@ catalog:
   eslint-plugin-svelte: ^3.24.1
   fast-blurhash: ^1.2.0
   nuxt: ^4.6.4
+  oxfmt: ^0.80.0
   playwright: ^1.65.0
   publint: ^0.3.25
   react: ^19.3.1

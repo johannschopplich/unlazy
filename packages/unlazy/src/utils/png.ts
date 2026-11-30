@@ -1,5 +1,3 @@
-/* eslint-disable antfu/consistent-list-newline */
-
 /**
  * Encodes an RGBA image to a PNG data URI. RGB should not be premultiplied by A.
  *
