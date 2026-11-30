@@ -16,19 +16,19 @@ To decode hashes on the server in another framework, see [Server-Side Rendering]
 
 Every `UnLazyImage` component takes these props, typed as `UnLazyImageProps` in `unlazy`. Each integration page lists the props and events its component adds.
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `src` | String | - | Image source URL to be lazy-loaded. |
-| `srcSet` | String | - | Image source set to be lazy-loaded. |
-| `sources` | Array | - | Array of [`UnLazySource`](#unlazysource) objects to render a `<picture>` element. |
-| `autoSizes` | Boolean | `false` | Whether the `sizes` attribute should be automatically calculated. |
-| `blurhash` | String | - | A BlurHash string representing the blurry placeholder image. |
-| `thumbhash` | String | - | A ThumbHash string representing the blurry placeholder image. If both are provided, `thumbhash` takes precedence. |
-| `placeholderSrc` | String | - | Optional image source URL for a custom placeholder image. Ignored if a hash is provided. [Give each image its own URL](/guide/placeholders#give-every-image-its-own-placeholder-url). |
-| `placeholderSize` | Number | `32` | The size of the longer edge for BlurHash decoding, capped at `100`. Ignored for ThumbHash. |
-| `preload` | Boolean | `false` | Whether the image should load right away instead of when it nears the viewport, for example the next slide of a slider. The hash placeholder stays until the image has loaded. |
-| `loading` | String | `'lazy'` | Loading strategy for the image (`'lazy'` or `'eager'`). `'eager'` without `autoSizes` renders the real sources – see [The Eager Path](/guide/core-web-vitals#the-eager-path). |
-| `lazyLoad` | Boolean | `true` | Whether the image may load. Set to `false` to hold it on its placeholder until it turns `true`; `loading` then defaults to `'eager'`, and an eager image renders no real sources. `preload` takes precedence: with it set, the image loads and `loading` defaults to `'lazy'`. |
+| Prop              | Type    | Default  | Description                                                                                                                                                                                                                                                                    |
+| ----------------- | ------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src`             | String  | -        | Image source URL to be lazy-loaded.                                                                                                                                                                                                                                            |
+| `srcSet`          | String  | -        | Image source set to be lazy-loaded.                                                                                                                                                                                                                                            |
+| `sources`         | Array   | -        | Array of [`UnLazySource`](#unlazysource) objects to render a `<picture>` element.                                                                                                                                                                                              |
+| `autoSizes`       | Boolean | `false`  | Whether the `sizes` attribute should be automatically calculated.                                                                                                                                                                                                              |
+| `blurhash`        | String  | -        | A BlurHash string representing the blurry placeholder image.                                                                                                                                                                                                                   |
+| `thumbhash`       | String  | -        | A ThumbHash string representing the blurry placeholder image. If both are provided, `thumbhash` takes precedence.                                                                                                                                                              |
+| `placeholderSrc`  | String  | -        | Optional image source URL for a custom placeholder image. Ignored if a hash is provided. [Give each image its own URL](/guide/placeholders#give-every-image-its-own-placeholder-url).                                                                                          |
+| `placeholderSize` | Number  | `32`     | The size of the longer edge for BlurHash decoding, capped at `100`. Ignored for ThumbHash.                                                                                                                                                                                     |
+| `preload`         | Boolean | `false`  | Whether the image should load right away instead of when it nears the viewport, for example the next slide of a slider. The hash placeholder stays until the image has loaded.                                                                                                 |
+| `loading`         | String  | `'lazy'` | Loading strategy for the image (`'lazy'` or `'eager'`). `'eager'` without `autoSizes` renders the real sources – see [The Eager Path](/guide/core-web-vitals#the-eager-path).                                                                                                  |
+| `lazyLoad`        | Boolean | `true`   | Whether the image may load. Set to `false` to hold it on its placeholder until it turns `true`; `loading` then defaults to `'eager'`, and an eager image renders no real sources. `preload` takes precedence: with it set, the image loads and `loading` defaults to `'lazy'`. |
 
 ## `UnLazySource`
 
@@ -62,8 +62,7 @@ const target = ref<HTMLImageElement | undefined>()
 
 // Runs after the DOM update, so `lazyLoad` reads the new `data-src`
 watchPostEffect((onCleanup) => {
-  if (!target.value)
-    return
+  if (!target.value) return
 
   // Re-run when the source changes
   void props.src
@@ -72,7 +71,7 @@ watchPostEffect((onCleanup) => {
 </script>
 
 <template>
-  <img ref="target" :data-src="src" loading="lazy">
+  <img ref="target" :data-src="src" loading="lazy" />
 </template>
 ```
 
@@ -81,7 +80,8 @@ watchPostEffect((onCleanup) => {
 ```ts
 import { reportImageOutcome } from 'unlazy'
 
-const handleOutcome = (event: Event) => reportImageOutcome(image, event, { onImageLoad, onImageError })
+const handleOutcome = (event: Event) =>
+  reportImageOutcome(image, event, { onImageLoad, onImageError })
 image.addEventListener('load', handleOutcome)
 image.addEventListener('error', handleOutcome)
 ```

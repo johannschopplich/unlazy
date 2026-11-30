@@ -7,27 +7,29 @@ The Svelte integration provides an `UnLazyImage` component for Svelte 5+ applica
 Install the `@unlazy/svelte` package using your favorite package manager:
 
 ::: code-group
-  ```bash [pnpm]
-  pnpm add @unlazy/svelte
-  ```
-  ```bash [yarn]
-  yarn add @unlazy/svelte
-  ```
-  ```bash [npm]
-  npm install @unlazy/svelte
-  ```
+```bash [pnpm]
+pnpm add @unlazy/svelte
+```
+
+```bash [yarn]
+yarn add @unlazy/svelte
+```
+
+```bash [npm]
+npm install @unlazy/svelte
+```
 :::
 
 Import the `UnLazyImage` component in your component file:
 
 ```svelte
-<script lang='ts'>
+<script lang="ts">
   import { UnLazyImage } from '@unlazy/svelte'
 </script>
 
 <UnLazyImage
-  blurhash='LKO2:N%2Tw=w]~RBVZRi};RPxuwH'
-  srcSet='image-320w.jpg 320w, image-640w.jpg 640w'
+  blurhash="LKO2:N%2Tw=w]~RBVZRi};RPxuwH"
+  srcSet="image-320w.jpg 320w, image-640w.jpg 640w"
   autoSizes
 />
 ```
@@ -40,10 +42,10 @@ Import the `UnLazyImage` component in your component file:
 
 `UnLazyImage` takes the [props every integration shares](/integrations/#unlazyimage-props) and these callbacks:
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `onImageLoad` | Function | - | Callback function invoked when the image has been successfully loaded. Receives the `HTMLImageElement` as an argument. |
-| `onImageError` | Function | - | Callback function invoked when an error occurs during image loading. Receives the `HTMLImageElement` and `Event` as arguments. |
+| Prop           | Type     | Default | Description                                                                                                                    |
+| -------------- | -------- | ------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `onImageLoad`  | Function | -       | Callback function invoked when the image has been successfully loaded. Receives the `HTMLImageElement` as an argument.         |
+| `onImageError` | Function | -       | Callback function invoked when an error occurs during image loading. Receives the `HTMLImageElement` and `Event` as arguments. |
 
 The component also accepts all standard `<img>` HTML attributes.
 
@@ -53,8 +55,8 @@ The component also accepts all standard `<img>` HTML attributes.
 <UnLazyImage
   width={800}
   height={600}
-  blurhash='LKO2:N%2Tw=w]~RBVZRi};RPxuwH'
-  srcSet='image-320w.jpg 320w, image-640w.jpg 640w'
+  blurhash="LKO2:N%2Tw=w]~RBVZRi};RPxuwH"
+  srcSet="image-320w.jpg 320w, image-640w.jpg 640w"
   autoSizes
 />
 ```
@@ -70,7 +72,7 @@ When using BlurHash, set explicit `width` and `height` props. See [Hash-Based Pl
 Pass an array of [`UnLazySource`](/integrations/#unlazysource) objects as `sources` to render a `<picture>` element with format negotiation and art direction. Each entry becomes a `<source>` child:
 
 ```svelte
-<script lang='ts'>
+<script lang="ts">
   import type { UnLazySource } from '@unlazy/svelte'
   import { UnLazyImage } from '@unlazy/svelte'
 
@@ -85,10 +87,5 @@ Pass an array of [`UnLazySource`](/integrations/#unlazysource) objects as `sourc
   ]
 </script>
 
-<UnLazyImage
-  src='/hero.jpg'
-  {sources}
-  width={640}
-  height={427}
-/>
+<UnLazyImage src="/hero.jpg" {sources} width={640} height={427} />
 ```

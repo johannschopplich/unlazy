@@ -31,7 +31,7 @@ npm i unlazy
   alt="Descriptive text"
   width="640"
   height="360"
->
+/>
 ```
 
 ```ts

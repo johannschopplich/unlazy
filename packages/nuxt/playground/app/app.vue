@@ -102,7 +102,7 @@ function onImageLoad(image: HTMLImageElement) {
           src="/images/fall-evan-wallace.jpg"
           width="640"
           height="427"
-          style="cursor: pointer;"
+          style="cursor: pointer"
           @click="shouldLoadImage = true"
         />
         <p>Click image to load</p>
@@ -177,7 +177,9 @@ main {
   margin: 0 auto;
   padding: 2rem;
 }
-h1 { margin-bottom: 2rem; }
+h1 {
+  margin-bottom: 2rem;
+}
 .grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

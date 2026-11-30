@@ -4,7 +4,12 @@ import { expect, expectTypeOf, it, vi } from 'vitest'
 import { render } from 'vitest-browser-vue'
 import { createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
-import { BLURHASH, createImageUrl, fetchImageRequests, recordDataSourceWrites } from '../../unlazy/test/fixtures'
+import {
+  BLURHASH,
+  createImageUrl,
+  fetchImageRequests,
+  recordDataSourceWrites,
+} from '../../unlazy/test/fixtures'
 import { UnLazyImage } from '../src/components'
 
 it('loads the image and emits imageLoad once', async () => {
@@ -15,7 +20,7 @@ it('loads the image and emits imageLoad once', async () => {
   })
 
   await expect.poll(() => onImageLoad.mock.calls.length).toBe(1)
-  await new Promise(resolve => setTimeout(resolve, 100))
+  await new Promise((resolve) => setTimeout(resolve, 100))
   expect(onImageLoad).toHaveBeenCalledOnce()
   expect(screen.container.querySelector('img')!.currentSrc).toBe(src)
 })
@@ -42,9 +47,7 @@ it('keeps the placeholder when a re-render passes an equal sources array', async
   const onImageLoad = vi.fn()
   const createProps = () => ({
     src,
-    sources: [
-      { type: 'image/png', srcSet: src },
-    ] satisfies UnLazySource[],
+    sources: [{ type: 'image/png', srcSet: src }] satisfies UnLazySource[],
     blurhash: BLURHASH,
     onImageLoad,
   })
@@ -70,7 +73,7 @@ it('emits no imageLoad after unmount', async () => {
   await expect.poll(async () => (await fetchImageRequests(src)).length).toBe(1)
 
   await screen.unmount()
-  await new Promise(resolve => setTimeout(resolve, 300))
+  await new Promise((resolve) => setTimeout(resolve, 300))
 
   expect(onImageLoad).not.toHaveBeenCalled()
 })
@@ -125,17 +128,19 @@ it('marks an eager image with data-error and emits imageError when it fails to l
 
 it('emits imageLoad for an eager image that loaded before hydration', async () => {
   const onImageLoad = vi.fn()
-  const createApp = () => createSSRApp({
-    render: () => h(UnLazyImage, {
-      src: createImageUrl(),
-      loading: 'eager',
-      onImageLoad,
-    }),
-  })
+  const createApp = () =>
+    createSSRApp({
+      render: () =>
+        h(UnLazyImage, {
+          src: createImageUrl(),
+          loading: 'eager',
+          onImageLoad,
+        }),
+    })
   const container = document.body.appendChild(document.createElement('div'))
   container.innerHTML = await renderToString(createApp())
   const image = container.querySelector('img')!
-  await new Promise(resolve => image.addEventListener('load', resolve, { once: true }))
+  await new Promise((resolve) => image.addEventListener('load', resolve, { once: true }))
 
   const app = createApp()
   app.mount(container)
@@ -156,7 +161,7 @@ it('defers loading behind the blurhash placeholder until lazyLoad is true', asyn
     },
   })
   const image = screen.container.querySelector('img')!
-  await new Promise(resolve => setTimeout(resolve, 100))
+  await new Promise((resolve) => setTimeout(resolve, 100))
 
   expect(image.getAttribute('src')).toMatch(/^data:image\/png/)
   expect(await fetchImageRequests(src)).toEqual([])

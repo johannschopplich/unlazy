@@ -7,15 +7,17 @@ The Nuxt module provides an auto-imported `UnLazyImage` component as a drop-in r
 Install the `@unlazy/nuxt` package using your favorite package manager:
 
 ::: code-group
-  ```bash [pnpm]
-  pnpm add @unlazy/nuxt
-  ```
-  ```bash [yarn]
-  yarn add @unlazy/nuxt
-  ```
-  ```bash [npm]
-  npm install @unlazy/nuxt
-  ```
+```bash [pnpm]
+pnpm add @unlazy/nuxt
+```
+
+```bash [yarn]
+yarn add @unlazy/nuxt
+```
+
+```bash [npm]
+npm install @unlazy/nuxt
+```
 :::
 
 Add the `@unlazy/nuxt` module to your Nuxt configuration:
@@ -23,7 +25,7 @@ Add the `@unlazy/nuxt` module to your Nuxt configuration:
 ```ts
 // `nuxt.config.ts`
 export default defineNuxtConfig({
-  modules: ['@unlazy/nuxt']
+  modules: ['@unlazy/nuxt'],
 })
 ```
 
@@ -40,8 +42,8 @@ export default defineNuxtConfig({
 
   // Module options
   unlazy: {
-    ssr: false
-  }
+    ssr: false,
+  },
 })
 ```
 
@@ -59,19 +61,19 @@ The `UnLazyImage` component is [globally available](https://nuxt.com/docs/guide/
 
 `UnLazyImage` takes the [props every integration shares](/integrations/#unlazyimage-props) and two of its own:
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `placeholderRatio` | Number | - | Aspect ratio (width / height) of a BlurHash decoded on the server. Defaults to the ratio of the `width` and `height` attributes when both are positive numbers, otherwise square. |
-| `ssr` | Boolean | Module option `ssr` | Whether hashes should be decoded on the server. Overrides the module option. |
+| Prop               | Type    | Default             | Description                                                                                                                                                                       |
+| ------------------ | ------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `placeholderRatio` | Number  | -                   | Aspect ratio (width / height) of a BlurHash decoded on the server. Defaults to the ratio of the `width` and `height` attributes when both are positive numbers, otherwise square. |
+| `ssr`              | Boolean | Module option `ssr` | Whether hashes should be decoded on the server. Overrides the module option.                                                                                                      |
 
 The component also accepts all standard `<img>` HTML attributes via Nuxt's attribute inheritance.
 
 ### Emitted Events
 
-| Event | Payload | Description |
-| --- | --- | --- |
-| `image-load` | `HTMLImageElement` | Fired once when the real image finishes loading. |
-| `image-error` | `HTMLImageElement, Event` | Fired when the image fails to load. |
+| Event         | Payload                   | Description                                      |
+| ------------- | ------------------------- | ------------------------------------------------ |
+| `image-load`  | `HTMLImageElement`        | Fired once when the real image finishes loading. |
+| `image-error` | `HTMLImageElement, Event` | Fired when the image fails to load.              |
 
 A native `@error` listener falls through to the `<img>` and fires both for the browser's errors and for the synthetic `error` event unlazy dispatches when its preload fails. Use `@image-error` for the image element with a typed payload.
 
@@ -113,11 +115,6 @@ const sources: UnLazySource[] = [
 </script>
 
 <template>
-  <UnLazyImage
-    src="/hero.jpg"
-    :sources="sources"
-    width="640"
-    height="427"
-  />
+  <UnLazyImage src="/hero.jpg" :sources="sources" width="640" height="427" />
 </template>
 ```

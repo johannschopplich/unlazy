@@ -8,12 +8,18 @@ import { computed, toRaw, useAttrs, useId, useRuntimeConfig } from '#imports'
 const props = withDefaults(
   // The listeners stay out of the runtime props, so they fall through to the
   // Vue component, which declares them as events.
-  defineProps<UnLazyImageProps & /* @vue-ignore */ Pick<InstanceType<typeof VueUnLazyImage>['$props'], 'onImageLoad' | 'onImageError'> & {
-    /** Aspect ratio (width / height) of the decoded BlurHash image. Only applies to a BlurHash decoded on the server, where it defaults to the ratio of the `width` and `height` attributes when both are positive numbers; a BlurHash decoded in the browser takes the ratio of the rendered image. */
-    placeholderRatio?: number
-    /** Whether the ThumbHash or BlurHash should be decoded on the server. Overrides the global module configuration if set. */
-    ssr?: boolean
-  }>(),
+  defineProps<
+    UnLazyImageProps &
+      /* @vue-ignore */ Pick<
+        InstanceType<typeof VueUnLazyImage>['$props'],
+        'onImageLoad' | 'onImageError'
+      > & {
+        /** Aspect ratio (width / height) of the decoded BlurHash image. Only applies to a BlurHash decoded on the server, where it defaults to the ratio of the `width` and `height` attributes when both are positive numbers; a BlurHash decoded in the browser takes the ratio of the rendered image. */
+        placeholderRatio?: number
+        /** Whether the ThumbHash or BlurHash should be decoded on the server. Overrides the global module configuration if set. */
+        ssr?: boolean
+      }
+  >(),
   {
     // A Boolean prop left out reads as `false`, so these defer to the default
     // of the Vue component and the module configuration.
@@ -36,8 +42,7 @@ const decodedPlaceholder = computed(() => {
   void props.sources
   const rawProps = toRaw(props)
   const { hash, hashType } = resolveImageAttributes(rawProps).lazyLoadOptions
-  if (!(rawProps.ssr ?? unlazy.ssr) || !hash)
-    return
+  if (!(rawProps.ssr ?? unlazy.ssr) || !hash) return
 
   const placeholder = createPlaceholderFromHash({
     hash,
@@ -55,15 +60,19 @@ const decodedPlaceholder = computed(() => {
 const vueProps = computed(() => {
   const { placeholderRatio, ssr, ...forwardedProps } = props
   return decodedPlaceholder.value
-    ? { ...forwardedProps, blurhash: undefined, thumbhash: undefined, placeholderSrc: decodedPlaceholder.value }
+    ? {
+        ...forwardedProps,
+        blurhash: undefined,
+        thumbhash: undefined,
+        placeholderSrc: decodedPlaceholder.value,
+      }
     : { ...forwardedProps, placeholderSize: props.placeholderSize ?? unlazy.placeholderSize }
 })
 
 function getAttributeRatio(width: unknown, height: unknown) {
   const widthValue = Number(width)
   const heightValue = Number(height)
-  if (widthValue > 0 && heightValue > 0)
-    return widthValue / heightValue
+  if (widthValue > 0 && heightValue > 0) return widthValue / heightValue
 }
 </script>
 

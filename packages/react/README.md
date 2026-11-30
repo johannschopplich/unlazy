@@ -31,7 +31,7 @@ export function Hero() {
       blurhash="LKO2:N%2Tw=w]~RBVZRi};RPxuwH"
       srcSet="image-320w.jpg 320w, image-640w.jpg 640w"
       autoSizes
-      onImageLoad={img => console.log('Loaded:', img.src)}
+      onImageLoad={(img) => console.log('Loaded:', img.src)}
     />
   )
 }

@@ -5,9 +5,11 @@ import { createImageUrl, fetchImageRequests, makePictureImg, TINY_PNG } from './
 describe('triggerLoad', () => {
   function loadPicture(picture: HTMLPictureElement, img: HTMLImageElement): Promise<void> {
     document.body.append(picture)
-    return new Promise(resolve => triggerLoad(img, {
-      onImageLoad: () => resolve(),
-    }))
+    return new Promise((resolve) =>
+      triggerLoad(img, {
+        onImageLoad: () => resolve(),
+      }),
+    )
   }
 
   it('invokes onImageLoad once for picture-wrapped images', async () => {
@@ -21,12 +23,14 @@ describe('triggerLoad', () => {
 
     const calls: string[] = []
 
-    await new Promise<void>(resolve => triggerLoad(img, {
-      onImageLoad: (image) => {
-        calls.push(image.src)
-        resolve()
-      },
-    }))
+    await new Promise<void>((resolve) =>
+      triggerLoad(img, {
+        onImageLoad: (image) => {
+          calls.push(image.src)
+          resolve()
+        },
+      }),
+    )
 
     expect(calls).toHaveLength(1)
     expect(img.dataset.src).toBeUndefined()
@@ -45,10 +49,12 @@ describe('triggerLoad', () => {
     img.src = TINY_PNG
     document.body.appendChild(picture)
 
-    await new Promise<void>(resolve => triggerLoad(img, {
-      onImageError: () => resolve(),
-    }))
-    await new Promise(resolve => setTimeout(resolve, 100))
+    await new Promise<void>((resolve) =>
+      triggerLoad(img, {
+        onImageError: () => resolve(),
+      }),
+    )
+    await new Promise((resolve) => setTimeout(resolve, 100))
 
     expect(img.currentSrc).toBe(TINY_PNG)
     expect(img.hasAttribute('data-error')).toBe(true)
@@ -67,9 +73,11 @@ describe('triggerLoad', () => {
     img.src = TINY_PNG
     document.body.appendChild(picture)
 
-    await new Promise<void>(resolve => triggerLoad(img, {
-      onImageLoad: () => resolve(),
-    }))
+    await new Promise<void>((resolve) =>
+      triggerLoad(img, {
+        onImageLoad: () => resolve(),
+      }),
+    )
 
     expect(img.currentSrc).toBe(sourceUrl)
     expect(await fetchImageRequests(sourceUrl)).toHaveLength(1)
@@ -83,9 +91,14 @@ describe('triggerLoad', () => {
       dataSrc: createImageUrl(),
     })
 
-    const swaps = [img, pictureImg].map(image => new Promise<void>(resolve => triggerLoad(image, {
-      onImageLoad: () => resolve(),
-    })))
+    const swaps = [img, pictureImg].map(
+      (image) =>
+        new Promise<void>((resolve) =>
+          triggerLoad(image, {
+            onImageLoad: () => resolve(),
+          }),
+        ),
+    )
 
     expect([img.loading, pictureImg.loading]).toEqual(['lazy', 'lazy'])
     await Promise.all(swaps)
@@ -101,7 +114,7 @@ describe('triggerLoad', () => {
     const cleanup = triggerLoad(img, { onImageLoad })
     cleanup()
 
-    await new Promise(resolve => setTimeout(resolve, 200))
+    await new Promise((resolve) => setTimeout(resolve, 200))
 
     expect(onImageLoad).not.toHaveBeenCalled()
   })
@@ -128,7 +141,8 @@ describe('triggerLoad', () => {
 
     const loadedState = await new Promise((resolve) => {
       triggerLoad(img, {
-        onImageLoad: image => resolve({ currentSrc: image.currentSrc, isComplete: image.complete }),
+        onImageLoad: (image) =>
+          resolve({ currentSrc: image.currentSrc, isComplete: image.complete }),
       })
     })
 
@@ -143,9 +157,11 @@ describe('triggerLoad', () => {
     img.dataset.src = url
     document.body.appendChild(img)
 
-    await new Promise<void>(resolve => triggerLoad(img, {
-      onImageLoad: () => resolve(),
-    }))
+    await new Promise<void>((resolve) =>
+      triggerLoad(img, {
+        onImageLoad: () => resolve(),
+      }),
+    )
 
     expect(await fetchImageRequests(url)).toHaveLength(1)
   }, 2000)
@@ -158,12 +174,14 @@ describe('triggerLoad', () => {
     img.dataset.src = url
     document.body.appendChild(img)
 
-    await new Promise<void>(resolve => triggerLoad(img, {
-      onImageLoad: () => resolve(),
-    }))
+    await new Promise<void>((resolve) =>
+      triggerLoad(img, {
+        onImageLoad: () => resolve(),
+      }),
+    )
     const requests = await fetchImageRequests(url)
 
-    expect(requests.map(request => request.referer)).toEqual([undefined])
+    expect(requests.map((request) => request.referer)).toEqual([undefined])
   }, 2000)
 
   it('keeps the placeholder, sets data-error and dispatches error before onImageError when the image fails to load', async () => {
@@ -174,12 +192,14 @@ describe('triggerLoad', () => {
     const events: string[] = []
     img.addEventListener('error', () => events.push('error'))
 
-    await new Promise<void>(resolve => triggerLoad(img, {
-      onImageError: () => {
-        events.push('onImageError')
-        resolve()
-      },
-    }))
+    await new Promise<void>((resolve) =>
+      triggerLoad(img, {
+        onImageError: () => {
+          events.push('onImageError')
+          resolve()
+        },
+      }),
+    )
 
     expect(events).toEqual(['error', 'onImageError'])
     expect(img.getAttribute('src')).toBe(TINY_PNG)
@@ -192,9 +212,11 @@ describe('triggerLoad', () => {
     img.dataset.src = createImageUrl({ failAfter: '1' })
     document.body.appendChild(img)
 
-    const failure = new Promise<void>(resolve => triggerLoad(img, {
-      onImageError: () => resolve(),
-    }))
+    const failure = new Promise<void>((resolve) =>
+      triggerLoad(img, {
+        onImageError: () => resolve(),
+      }),
+    )
     // The visible image now misses the preloaded response and fetches again.
     img.crossOrigin = 'anonymous'
     await failure
@@ -210,9 +232,11 @@ describe('triggerLoad', () => {
     img.dataset.srcset = `${createImageUrl()} 300w, ${createImageUrl()} 600w`
     document.body.appendChild(img)
 
-    await new Promise<void>(resolve => triggerLoad(img, {
-      onImageLoad: () => resolve(),
-    }))
+    await new Promise<void>((resolve) =>
+      triggerLoad(img, {
+        onImageLoad: () => resolve(),
+      }),
+    )
 
     expect(img.sizes).toBe('300px')
   }, 2000)
@@ -225,9 +249,11 @@ describe('triggerLoad', () => {
     img.dataset.srcset = `${createImageUrl({ delay: '100' })} 300w, ${createImageUrl({ delay: '100' })} 600w`
     document.body.appendChild(img)
 
-    const loaded = new Promise<void>(resolve => triggerLoad(img, {
-      onImageLoad: () => resolve(),
-    }))
+    const loaded = new Promise<void>((resolve) =>
+      triggerLoad(img, {
+        onImageLoad: () => resolve(),
+      }),
+    )
     img.style.width = '600px'
     autoSizes(img)
     await loaded
@@ -247,11 +273,7 @@ describe('triggerLoad', () => {
   }, 2000)
 
   it('updates all source elements inside picture', async () => {
-    const [avifUrl, webpUrl, url] = [
-      createImageUrl(),
-      createImageUrl(),
-      createImageUrl(),
-    ]
+    const [avifUrl, webpUrl, url] = [createImageUrl(), createImageUrl(), createImageUrl()]
     const { picture, img, sources } = makePictureImg({
       dataSrc: url,
       sources: [
@@ -272,9 +294,7 @@ describe('triggerLoad', () => {
     const webpUrl = createImageUrl()
     const { picture, img, sources } = makePictureImg({
       dataSrc: createImageUrl(),
-      sources: [
-        { dataSrcset: webpUrl, type: 'image/webp', dataSizes: 'auto' },
-      ],
+      sources: [{ dataSrcset: webpUrl, type: 'image/webp', dataSizes: 'auto' }],
     })
     const [source] = sources as [HTMLSourceElement]
     Object.defineProperty(img, 'offsetWidth', { value: 800, configurable: true })
@@ -289,9 +309,7 @@ describe('triggerLoad', () => {
     const webpUrl = createImageUrl()
     const { picture, img, sources } = makePictureImg({
       dataSrc: createImageUrl(),
-      sources: [
-        { dataSrcset: webpUrl, type: 'image/webp' },
-      ],
+      sources: [{ dataSrcset: webpUrl, type: 'image/webp' }],
     })
     const [source] = sources as [HTMLSourceElement]
     source.sizes = '50vw'

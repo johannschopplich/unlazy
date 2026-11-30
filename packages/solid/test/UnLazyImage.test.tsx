@@ -3,14 +3,18 @@ import type { UnLazySource } from '../src'
 import { createSignal } from 'solid-js'
 import { render } from 'solid-js/web'
 import { afterEach, expect, it, vi } from 'vitest'
-import { BLURHASH, createImageUrl, fetchImageRequests, recordDataSourceWrites } from '../../unlazy/test/fixtures'
+import {
+  BLURHASH,
+  createImageUrl,
+  fetchImageRequests,
+  recordDataSourceWrites,
+} from '../../unlazy/test/fixtures'
 import { UnLazyImage } from '../src'
 
 const disposers: (() => void)[] = []
 
 afterEach(() => {
-  for (const dispose of disposers.splice(0))
-    dispose()
+  for (const dispose of disposers.splice(0)) dispose()
 })
 
 it('loads the image and calls onImageLoad once', async () => {
@@ -19,7 +23,7 @@ it('loads the image and calls onImageLoad once', async () => {
   const container = mount(() => <UnLazyImage src={src} onImageLoad={onImageLoad} />)
 
   await expect.poll(() => onImageLoad.mock.calls.length).toBe(1)
-  await new Promise(resolve => setTimeout(resolve, 100))
+  await new Promise((resolve) => setTimeout(resolve, 100))
   expect(onImageLoad).toHaveBeenCalledOnce()
   expect(container.querySelector('img')!.currentSrc).toBe(src)
 })
@@ -28,9 +32,11 @@ it('defers loading behind the blurhash placeholder until lazyLoad is true', asyn
   const src = createImageUrl()
   const [lazyLoad, setLazyLoad] = createSignal(false)
   const onImageLoad = vi.fn()
-  const container = mount(() => <UnLazyImage src={src} blurhash={BLURHASH} lazyLoad={lazyLoad()} onImageLoad={onImageLoad} />)
+  const container = mount(() => (
+    <UnLazyImage src={src} blurhash={BLURHASH} lazyLoad={lazyLoad()} onImageLoad={onImageLoad} />
+  ))
   const image = container.querySelector('img')!
-  await new Promise(resolve => setTimeout(resolve, 100))
+  await new Promise((resolve) => setTimeout(resolve, 100))
 
   expect(image.getAttribute('src')).toMatch(/^data:image\/png/)
   expect(await fetchImageRequests(src)).toEqual([])
@@ -61,11 +67,9 @@ it('keeps the placeholder when a re-render passes a new onImageLoad and sources'
   const container = mount(() => (
     <UnLazyImage
       src={src}
-      sources={(renderCount(), [
-        { type: 'image/png', srcSet: src },
-      ] satisfies UnLazySource[])}
+      sources={(renderCount(), [{ type: 'image/png', srcSet: src }] satisfies UnLazySource[])}
       blurhash={BLURHASH}
-      onImageLoad={(renderCount(), image => onImageLoad(image))}
+      onImageLoad={(renderCount(), (image) => onImageLoad(image))}
     />
   ))
   const image = container.querySelector('img')!
@@ -85,13 +89,15 @@ it('calls no onImageLoad after unmount', async () => {
   await expect.poll(async () => (await fetchImageRequests(src)).length).toBe(1)
 
   disposers.pop()!()
-  await new Promise(resolve => setTimeout(resolve, 300))
+  await new Promise((resolve) => setTimeout(resolve, 300))
 
   expect(onImageLoad).not.toHaveBeenCalled()
 })
 
 it('shows the blurhash placeholder during a preload', () => {
-  const container = mount(() => <UnLazyImage src={createImageUrl({ delay: '200' })} blurhash={BLURHASH} preload />)
+  const container = mount(() => (
+    <UnLazyImage src={createImageUrl({ delay: '200' })} blurhash={BLURHASH} preload />
+  ))
 
   expect(container.querySelector('img')!.getAttribute('src')).toMatch(/^data:image\/png/)
 })
@@ -101,7 +107,10 @@ it('renders an eager image with src and srcset in the markup', async () => {
   const onImageLoad = vi.fn()
   const container = document.body.appendChild(document.createElement('div'))
   const dataSourceWrites = recordDataSourceWrites(container)
-  mount(() => <UnLazyImage src={src} srcSet={`${src} 1x`} loading="eager" onImageLoad={onImageLoad} />, container)
+  mount(
+    () => <UnLazyImage src={src} srcSet={`${src} 1x`} loading="eager" onImageLoad={onImageLoad} />,
+    container,
+  )
   const image = container.querySelector('img')!
 
   expect(image.getAttribute('src')).toBe(src)
@@ -112,7 +121,13 @@ it('renders an eager image with src and srcset in the markup', async () => {
 
 it('marks an eager image with data-error and calls onImageError when it fails to load', async () => {
   const onImageError = vi.fn()
-  const container = mount(() => <UnLazyImage src={createImageUrl({ status: '404' })} loading="eager" onImageError={onImageError} />)
+  const container = mount(() => (
+    <UnLazyImage
+      src={createImageUrl({ status: '404' })}
+      loading="eager"
+      onImageError={onImageError}
+    />
+  ))
 
   await expect.poll(() => onImageError.mock.calls.length).toBe(1)
   expect(container.querySelector('img')!.hasAttribute('data-error')).toBe(true)

@@ -15,7 +15,7 @@ Set `data-sizes="auto"`, and unlazy sets the `sizes` attribute to the display wi
   alt="Descriptive text"
   width="640"
   height="360"
->
+/>
 ```
 
 Alternatively, use the [`autoSizes`](/api/auto-sizes) function to calculate the `sizes` attribute without lazy loading. Call it with an `<img>` inside a `<picture>` and it walks to every `<source data-sizes="auto">` sibling in the same call:

@@ -9,10 +9,7 @@ To lazy load images, refer to the [`lazyLoad`](/api/lazy-load) method.
 ## Example
 
 ```html
-<img
-  srcset="image-320w.jpg 320w, image-640w.jpg 640w"
-  data-sizes="auto"
->
+<img srcset="image-320w.jpg 320w, image-640w.jpg 640w" data-sizes="auto" />
 ```
 
 ```ts
@@ -35,8 +32,8 @@ For most users, calling [`lazyLoad`](/api/lazy-load) with `updateSizesOnResize: 
 
 ## Options
 
-| Option | Type | Default | Description |
-| --- | --- | --- | --- |
+| Option           | Type      | Default | Description                                                                                                                                                          |
+| ---------------- | --------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `updateOnResize` | `boolean` | `false` | Install a debounced `ResizeObserver` that re-resolves `data-sizes="auto"` when the rendered size of the image changes. The returned cleanup function disconnects it. |
 
 ## Return Value

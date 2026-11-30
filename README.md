@@ -43,7 +43,7 @@ For a framework, install its integration instead:
 Mark an image with `loading="lazy"` and put its source into `data-src` or `data-srcset`:
 
 ```html
-<img loading="lazy" data-src="image.jpg" width="640" height="360" alt="Descriptive text">
+<img loading="lazy" data-src="image.jpg" width="640" height="360" alt="Descriptive text" />
 ```
 
 Then import the [`lazyLoad`](https://unlazy.byjohann.dev/api/lazy-load) function and call it without arguments to process all matching images:
@@ -58,7 +58,7 @@ lazyLoad()
 For above-the-fold images (your hero / LCP image), use `loading="eager"`. unlazy swaps the real source immediately and applies `fetchpriority="high"` for you:
 
 ```html
-<img loading="eager" data-src="hero.jpg" width="1600" height="900" alt="Sunset">
+<img loading="eager" data-src="hero.jpg" width="1600" height="900" alt="Sunset" />
 ```
 
 To target specific images, pass a CSS selector, a DOM element, a list of DOM elements, or an array of DOM elements to [`lazyLoad`](https://unlazy.byjohann.dev/api/lazy-load).

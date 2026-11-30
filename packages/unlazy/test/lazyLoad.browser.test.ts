@@ -1,7 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPngDataUri } from '../src/blurhash'
 import { autoSizes, lazyLoad } from '../src/lazyLoad'
-import { BLURHASH, createImageUrl, fetchImageRequests, makeLazyImg, makePictureImg, recordSourceValues, TINY_PNG } from './fixtures'
+import {
+  BLURHASH,
+  createImageUrl,
+  fetchImageRequests,
+  makeLazyImg,
+  makePictureImg,
+  recordSourceValues,
+  TINY_PNG,
+} from './fixtures'
 
 vi.mock('../src/blurhash', { spy: true })
 
@@ -79,9 +87,11 @@ describe('lazyLoad', () => {
     })
     document.body.append(picture)
 
-    await new Promise<void>(resolve => lazyLoad(img, {
-      onImageLoad: () => resolve(),
-    }))
+    await new Promise<void>((resolve) =>
+      lazyLoad(img, {
+        onImageLoad: () => resolve(),
+      }),
+    )
 
     expect(img.loading).toBe('lazy')
   }, 2000)
@@ -96,7 +106,7 @@ describe('lazyLoad', () => {
     const cleanup = lazyLoad(img, { onImageLoad: onLoad })
     cleanup()
 
-    await new Promise(resolve => setTimeout(resolve, 200))
+    await new Promise((resolve) => setTimeout(resolve, 200))
 
     expect(onLoad).not.toHaveBeenCalled()
   })
@@ -111,11 +121,13 @@ describe('lazyLoad', () => {
     const cleanup = lazyLoad(img, { onImageLoad: onLoad })
 
     // unlazy's load listener, registered first, starts the preload during the same dispatch.
-    await new Promise<void>(resolve => img.addEventListener('load', () => resolve(), { once: true }))
+    await new Promise<void>((resolve) =>
+      img.addEventListener('load', () => resolve(), { once: true }),
+    )
 
     cleanup()
 
-    await new Promise(resolve => setTimeout(resolve, 200))
+    await new Promise((resolve) => setTimeout(resolve, 200))
 
     expect(onLoad).not.toHaveBeenCalled()
   })
@@ -136,10 +148,10 @@ describe('lazyLoad', () => {
 
       lazyLoad(img)
 
-      expect([
-        img.getAttribute('src'),
-        img.getAttribute('fetchpriority'),
-      ]).toEqual(['hero.jpg', 'high'])
+      expect([img.getAttribute('src'), img.getAttribute('fetchpriority')]).toEqual([
+        'hero.jpg',
+        'high',
+      ])
     })
 
     it('sets fetchpriority="high" on eager images when absent', () => {
@@ -206,9 +218,7 @@ describe('lazyLoad', () => {
       const { img, sources } = makePictureImg({
         loading: 'eager',
         dataSrc: 'hero.jpg',
-        sources: [
-          { dataSrcset: 'hero.webp', type: 'image/webp', dataSizes: 'auto' },
-        ],
+        sources: [{ dataSrcset: 'hero.webp', type: 'image/webp', dataSizes: 'auto' }],
       })
       const [source] = sources as [HTMLSourceElement]
       Object.defineProperty(img, 'offsetWidth', { value: 1200, configurable: true })
@@ -225,9 +235,11 @@ describe('lazyLoad', () => {
       img.dataset.src = TINY_PNG
       document.body.appendChild(img)
 
-      await new Promise<void>(resolve => lazyLoad(img, {
-        onImageLoad: () => resolve(),
-      }))
+      await new Promise<void>((resolve) =>
+        lazyLoad(img, {
+          onImageLoad: () => resolve(),
+        }),
+      )
 
       expect(img.src).toBe(TINY_PNG)
       expect(img.dataset.src).toBeUndefined()
@@ -239,9 +251,11 @@ describe('lazyLoad', () => {
       img.dataset.src = createImageUrl({ status: '404' })
       document.body.appendChild(img)
 
-      await new Promise<void>(resolve => lazyLoad(img, {
-        onImageError: () => resolve(),
-      }))
+      await new Promise<void>((resolve) =>
+        lazyLoad(img, {
+          onImageError: () => resolve(),
+        }),
+      )
 
       expect(img.hasAttribute('data-error')).toBe(true)
     }, 2000)
@@ -253,10 +267,12 @@ describe('lazyLoad', () => {
       document.body.appendChild(img)
       const onImageError = vi.fn()
 
-      await new Promise<void>(resolve => lazyLoad(img, {
-        onImageLoad: () => resolve(),
-        onImageError,
-      }))
+      await new Promise<void>((resolve) =>
+        lazyLoad(img, {
+          onImageLoad: () => resolve(),
+          onImageError,
+        }),
+      )
       await new Promise((resolve) => {
         img.addEventListener('error', resolve, { once: true })
         img.src = createImageUrl({ status: '404' })
@@ -275,7 +291,7 @@ describe('lazyLoad', () => {
       const cleanup = lazyLoad(img, { onImageLoad: onLoad })
       cleanup()
 
-      await new Promise(resolve => setTimeout(resolve, 200))
+      await new Promise((resolve) => setTimeout(resolve, 200))
 
       expect(onLoad).not.toHaveBeenCalled()
     })
@@ -289,29 +305,36 @@ describe('lazyLoad', () => {
       height: 20,
     })
     document.body.append(loadedImage)
-    await new Promise<void>(resolve => lazyLoad(loadedImage, {
-      onImageLoad: () => resolve(),
-    }))
+    await new Promise<void>((resolve) =>
+      lazyLoad(loadedImage, {
+        onImageLoad: () => resolve(),
+      }),
+    )
 
     const spacer = document.createElement('div')
     spacer.style.height = '10000px'
-    const urls = [
-      createImageUrl(),
-      createImageUrl(),
-      createImageUrl(),
-    ]
-    const images = urls.map(url => makeLazyImg({
-      dataSrc: url,
-      dataBlurhash: BLURHASH,
-      width: 30,
-      height: 20,
-    }))
+    const urls = [createImageUrl(), createImageUrl(), createImageUrl()]
+    const images = urls.map((url) =>
+      makeLazyImg({
+        dataSrc: url,
+        dataBlurhash: BLURHASH,
+        width: 30,
+        height: 20,
+      }),
+    )
     document.body.append(spacer, ...images)
-    const loads = images.map(image => new Promise<void>(resolve => lazyLoad(image, {
-      onImageLoad: () => resolve(),
-    })))
-    await new Promise(resolve => setTimeout(resolve, 300))
-    const requestCounts = await Promise.all(urls.map(async url => (await fetchImageRequests(url)).length))
+    const loads = images.map(
+      (image) =>
+        new Promise<void>((resolve) =>
+          lazyLoad(image, {
+            onImageLoad: () => resolve(),
+          }),
+        ),
+    )
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    const requestCounts = await Promise.all(
+      urls.map(async (url) => (await fetchImageRequests(url)).length),
+    )
 
     expect(requestCounts).toEqual([0, 0, 0])
 
@@ -335,10 +358,12 @@ describe('lazyLoad', () => {
     img.src = `${TINY_PNG}#${crypto.randomUUID()}`
     document.body.append(spacer, picture)
 
-    const loaded = new Promise<void>(resolve => lazyLoad(img, {
-      onImageLoad: () => resolve(),
-    }))
-    await new Promise(resolve => setTimeout(resolve, 300))
+    const loaded = new Promise<void>((resolve) =>
+      lazyLoad(img, {
+        onImageLoad: () => resolve(),
+      }),
+    )
+    await new Promise((resolve) => setTimeout(resolve, 300))
 
     expect(await fetchImageRequests(url)).toHaveLength(0)
 
@@ -354,10 +379,12 @@ describe('lazyLoad', () => {
       const img = makeLazyImg({ dataSrc: url, dataBlurhash: BLURHASH })
       document.body.append(spacer, img)
 
-      const loadedImage = new Promise<HTMLImageElement>(resolve => lazyLoad(img, {
-        preload: true,
-        onImageLoad: resolve,
-      }))
+      const loadedImage = new Promise<HTMLImageElement>((resolve) =>
+        lazyLoad(img, {
+          preload: true,
+          onImageLoad: resolve,
+        }),
+      )
       const placeholderSource = img.src
 
       expect(placeholderSource).toMatch(/^data:image\/png;base64,/)
@@ -384,7 +411,7 @@ describe('lazyLoad', () => {
     document.body.append(img)
 
     lazyLoad(img, { hold: true })
-    await new Promise(resolve => setTimeout(resolve, 100))
+    await new Promise((resolve) => setTimeout(resolve, 100))
 
     expect(img.getAttribute('src')).toMatch(/^data:image\/png/)
     expect(await fetchImageRequests(src)).toEqual([])
@@ -442,9 +469,11 @@ describe('lazyLoad', () => {
       img.src = createImageUrl({ delay: '100' })
       document.body.append(img)
 
-      await new Promise<void>(resolve => lazyLoad(img, {
-        onImageLoad: () => resolve(),
-      }))
+      await new Promise<void>((resolve) =>
+        lazyLoad(img, {
+          onImageLoad: () => resolve(),
+        }),
+      )
     }, 2000)
 
     it('leaves an image silent when called again after reporting its outcome', async () => {
@@ -460,7 +489,7 @@ describe('lazyLoad', () => {
       })
       cleanup()
       lazyLoad(img, { onImageLoad })
-      await new Promise(resolve => setTimeout(resolve, 100))
+      await new Promise((resolve) => setTimeout(resolve, 100))
 
       expect(onImageLoad).not.toHaveBeenCalled()
     }, 2000)
@@ -471,7 +500,7 @@ describe('lazyLoad', () => {
       const onImageLoad = vi.fn()
 
       lazyLoad(img, { onImageLoad })()
-      await new Promise(resolve => setTimeout(resolve, 100))
+      await new Promise((resolve) => setTimeout(resolve, 100))
 
       expect(onImageLoad).not.toHaveBeenCalled()
     })
@@ -498,7 +527,7 @@ describe('lazyLoad', () => {
         img.sizes = '1000px'
       })
       lazyLoad(img, { onImageLoad })
-      await new Promise(resolve => setTimeout(resolve, 100))
+      await new Promise((resolve) => setTimeout(resolve, 100))
 
       expect(img.currentSrc).toBe(largeUrl)
       expect(onImageLoad).not.toHaveBeenCalled()
@@ -513,9 +542,11 @@ describe('lazyLoad', () => {
       document.body.append(picture)
       img.src = createImageUrl({ delay: '100' })
 
-      await new Promise<void>(resolve => lazyLoad(img, {
-        onImageLoad: () => resolve(),
-      }))
+      await new Promise<void>((resolve) =>
+        lazyLoad(img, {
+          onImageLoad: () => resolve(),
+        }),
+      )
     }, 2000)
   })
 
@@ -525,9 +556,11 @@ describe('lazyLoad', () => {
       document.body.append(img)
 
       lazyLoad(img)()
-      await new Promise<void>(resolve => lazyLoad(img, {
-        onImageLoad: () => resolve(),
-      }))
+      await new Promise<void>((resolve) =>
+        lazyLoad(img, {
+          onImageLoad: () => resolve(),
+        }),
+      )
 
       expect(img.src).toBe(TINY_PNG)
     }, 2000)
@@ -546,9 +579,11 @@ describe('lazyLoad', () => {
       })
       cleanup()
       img.dataset.src = createImageUrl()
-      await new Promise<void>(resolve => lazyLoad(img, {
-        onImageLoad: () => resolve(),
-      }))
+      await new Promise<void>((resolve) =>
+        lazyLoad(img, {
+          onImageLoad: () => resolve(),
+        }),
+      )
 
       expect(img.hasAttribute('data-error')).toBe(false)
     }, 2000)
@@ -571,7 +606,11 @@ describe('lazyLoad', () => {
     }, 2000)
 
     it('keeps the fallback of a loaded image free of the hash placeholder while loading a changed picture source', async () => {
-      const { picture, img, sources: [source] } = makePictureImg({
+      const {
+        picture,
+        img,
+        sources: [source],
+      } = makePictureImg({
         dataSrc: createImageUrl(),
         sources: [
           {
@@ -592,18 +631,24 @@ describe('lazyLoad', () => {
       cleanup()
       const readSourceValues = recordSourceValues(img)
       source!.dataset.srcset = changedSourceUrl
-      await new Promise<void>(resolve => lazyLoad(img, {
-        hash: BLURHASH,
-        onImageLoad: () => resolve(),
-      }))
+      await new Promise<void>((resolve) =>
+        lazyLoad(img, {
+          hash: BLURHASH,
+          onImageLoad: () => resolve(),
+        }),
+      )
 
       expect(img.currentSrc).toBe(changedSourceUrl)
-      expect(readSourceValues().filter(value => value?.startsWith('data:'))).toEqual([])
+      expect(readSourceValues().filter((value) => value?.startsWith('data:'))).toEqual([])
     }, 2000)
 
     it('keeps the fallback of a loaded image and invokes onImageLoad when a changed picture source does not match', async () => {
       const fallbackUrl = createImageUrl()
-      const { picture, img, sources: [source] } = makePictureImg({
+      const {
+        picture,
+        img,
+        sources: [source],
+      } = makePictureImg({
         dataSrc: fallbackUrl,
         sources: [
           {
@@ -624,9 +669,11 @@ describe('lazyLoad', () => {
       cleanup()
       const readSourceValues = recordSourceValues(img)
       source!.dataset.srcset = changedSourceUrl
-      await new Promise<void>(resolve => lazyLoad(img, {
-        onImageLoad: () => resolve(),
-      }))
+      await new Promise<void>((resolve) =>
+        lazyLoad(img, {
+          onImageLoad: () => resolve(),
+        }),
+      )
 
       expect(img.currentSrc).toBe(fallbackUrl)
       expect(source!.srcset).toBe(changedSourceUrl)
@@ -639,9 +686,11 @@ describe('lazyLoad', () => {
       document.body.append(img)
 
       lazyLoad(img)()
-      await new Promise<void>(resolve => lazyLoad(img, {
-        onImageLoad: () => resolve(),
-      }))
+      await new Promise<void>((resolve) =>
+        lazyLoad(img, {
+          onImageLoad: () => resolve(),
+        }),
+      )
 
       expect(img.currentSrc).toBe(url)
     }, 2000)
@@ -676,9 +725,11 @@ describe('lazyLoad', () => {
       document.body.append(img)
 
       lazyLoad(img)()
-      await new Promise<void>(resolve => lazyLoad(img, {
-        onImageLoad: () => resolve(),
-      }))
+      await new Promise<void>((resolve) =>
+        lazyLoad(img, {
+          onImageLoad: () => resolve(),
+        }),
+      )
 
       expect(img.currentSrc).toBe(url)
     }, 2000)
@@ -697,7 +748,7 @@ describe('lazyLoad', () => {
           onImageLoad: () => resolve(),
         })
       })
-      await new Promise(resolve => setTimeout(resolve))
+      await new Promise((resolve) => setTimeout(resolve))
       cleanup()
       lazyLoad(img, { onImageLoad })
       await new Promise((resolve) => {
@@ -737,13 +788,15 @@ describe('lazyLoad', () => {
       document.body.append(img)
       const onLaterImageLoad = vi.fn()
 
-      const firstLoad = new Promise<void>(resolve => lazyLoad(undefined, {
-        onImageLoad: () => resolve(),
-      }))
+      const firstLoad = new Promise<void>((resolve) =>
+        lazyLoad(undefined, {
+          onImageLoad: () => resolve(),
+        }),
+      )
       lazyLoad()()
       lazyLoad(undefined, { onImageLoad: onLaterImageLoad })
       await firstLoad
-      await new Promise(resolve => setTimeout(resolve, 100))
+      await new Promise((resolve) => setTimeout(resolve, 100))
 
       expect(onLaterImageLoad).not.toHaveBeenCalled()
     }, 2000)
@@ -776,22 +829,31 @@ describe('autoSizes', () => {
 })
 
 describe('autoSizes resize tracking', () => {
-  let observers: Array<{ cb: ResizeObserverCallback, target: Element | null }>
+  let observers: Array<{ cb: ResizeObserverCallback; target: Element | null }>
 
   beforeEach(() => {
     vi.useFakeTimers()
     observers = []
-    vi.stubGlobal('ResizeObserver', class FakeRO {
-      record: { cb: ResizeObserverCallback, target: Element | null }
-      constructor(cb: ResizeObserverCallback) {
-        this.record = { cb, target: null }
-        observers.push(this.record)
-      }
+    vi.stubGlobal(
+      'ResizeObserver',
+      class FakeRO {
+        record: { cb: ResizeObserverCallback; target: Element | null }
+        constructor(cb: ResizeObserverCallback) {
+          this.record = { cb, target: null }
+          observers.push(this.record)
+        }
 
-      observe(target: Element) { this.record.target = target }
-      unobserve() { this.record.target = null }
-      disconnect() { this.record.target = null }
-    })
+        observe(target: Element) {
+          this.record.target = target
+        }
+        unobserve() {
+          this.record.target = null
+        }
+        disconnect() {
+          this.record.target = null
+        }
+      },
+    )
   })
 
   afterEach(() => {
@@ -801,17 +863,14 @@ describe('autoSizes resize tracking', () => {
 
   function fireResize(target: Element) {
     for (const o of observers) {
-      if (o.target === target)
-        o.cb([] as unknown as ResizeObserverEntry[], {} as ResizeObserver)
+      if (o.target === target) o.cb([] as unknown as ResizeObserverEntry[], {} as ResizeObserver)
     }
   }
 
   it('retracks picture source sizes on viewport resize when updateOnResize is enabled', () => {
     const { picture, img, sources } = makePictureImg({
       dataSrc: 'image.jpg',
-      sources: [
-        { dataSrcset: 'image.webp', type: 'image/webp', dataSizes: 'auto' },
-      ],
+      sources: [{ dataSrcset: 'image.webp', type: 'image/webp', dataSizes: 'auto' }],
     })
     document.body.append(picture)
     const [source] = sources as [HTMLSourceElement]
@@ -830,9 +889,7 @@ describe('autoSizes resize tracking', () => {
   it('stops retracking source sizes after the autoSizes cleanup runs', () => {
     const { picture, img, sources } = makePictureImg({
       dataSrc: 'image.jpg',
-      sources: [
-        { dataSrcset: 'image.webp', type: 'image/webp', dataSizes: 'auto' },
-      ],
+      sources: [{ dataSrcset: 'image.webp', type: 'image/webp', dataSizes: 'auto' }],
     })
     document.body.append(picture)
     const [source] = sources as [HTMLSourceElement]
@@ -866,9 +923,7 @@ describe('autoSizes resize tracking', () => {
     const { picture, img, sources } = makePictureImg({
       loading: 'eager',
       dataSrc: 'image.jpg',
-      sources: [
-        { dataSrcset: 'image.webp', type: 'image/webp', dataSizes: 'auto' },
-      ],
+      sources: [{ dataSrcset: 'image.webp', type: 'image/webp', dataSizes: 'auto' }],
     })
     document.body.append(picture)
     const [source] = sources as [HTMLSourceElement]
@@ -897,7 +952,7 @@ describe('autoSizes resize tracking', () => {
 
     autoSizes(undefined, { updateOnResize: true })
 
-    expect(observers.filter(observer => observer.target === img)).toHaveLength(1)
+    expect(observers.filter((observer) => observer.target === img)).toHaveLength(1)
   })
 
   it('retracks standalone img sizes on resize when data-sizes="auto" is set', () => {

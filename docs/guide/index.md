@@ -9,15 +9,17 @@ Images render with blurry placeholders initially, then swap to full-quality vers
 Install the `unlazy` package using your favorite package manager:
 
 ::: code-group
-  ```bash [pnpm]
-  pnpm add unlazy
-  ```
-  ```bash [yarn]
-  yarn add unlazy
-  ```
-  ```bash [npm]
-  npm install unlazy
-  ```
+```bash [pnpm]
+pnpm add unlazy
+```
+
+```bash [yarn]
+yarn add unlazy
+```
+
+```bash [npm]
+npm install unlazy
+```
 :::
 
 unlazy ships as ES modules. Without a bundler, use the [CDN builds](/guide/cdn).
@@ -39,7 +41,7 @@ unlazy ships as ES modules. Without a bundler, use the [CDN builds](/guide/cdn).
   alt="Descriptive text"
   width="1200"
   height="800"
->
+/>
 ```
 
 With `data-srcset`, set `data-sizes="auto"` to [calculate the `sizes` attribute automatically](/guide/usage#calculate-the-sizes-attribute-automatically).

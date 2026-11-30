@@ -34,24 +34,25 @@ Set explicit `width` and `height` attributes on BlurHash images. A BlurHash does
 :::
 
 ::: code-group
-  ```html [BlurHash]
-  <img
-    loading="lazy"
-    width="800"
-    height="600"
-    data-src="image.jpg"
-    data-blurhash="LKO2:N%2Tw=w]~RBVZRi};RPxuwH"
-  >
-  ```
-  ```html [ThumbHash]
-  <img
-    loading="lazy"
-    width="800"
-    height="600"
-    data-src="image.jpg"
-    data-thumbhash="1QcSHQRnh493V4dIh4eXh1h4kJUI"
-  >
-  ```
+```html [BlurHash]
+<img
+  loading="lazy"
+  width="800"
+  height="600"
+  data-src="image.jpg"
+  data-blurhash="LKO2:N%2Tw=w]~RBVZRi};RPxuwH"
+/>
+```
+
+```html [ThumbHash]
+<img
+  loading="lazy"
+  width="800"
+  height="600"
+  data-src="image.jpg"
+  data-thumbhash="1QcSHQRnh493V4dIh4eXh1h4kJUI"
+/>
+```
 :::
 
 ### Using `hash` Option
@@ -59,26 +60,27 @@ Set explicit `width` and `height` attributes on BlurHash images. A BlurHash does
 When initializing unlazy for single images (e.g., in a framework component), you can pass a custom `hash` string to the [`lazyLoad`](/api/lazy-load) function. It has higher priority than the `data-blurhash` or `data-thumbhash` attributes.
 
 ::: code-group
-  ```ts [BlurHash]
-  import { lazyLoad } from 'unlazy'
+```ts [BlurHash]
+import { lazyLoad } from 'unlazy'
 
-  const image = document.querySelector<HTMLImageElement>('#image')!
+const image = document.querySelector<HTMLImageElement>('#image')!
 
-  lazyLoad(image, {
-    hash: 'LKO2:N%2Tw=w]~RBVZRi};RPxuwH',
-    hashType: 'blurhash'
-  })
-  ```
-  ```ts [ThumbHash]
-  import { lazyLoad } from 'unlazy'
+lazyLoad(image, {
+  hash: 'LKO2:N%2Tw=w]~RBVZRi};RPxuwH',
+  hashType: 'blurhash',
+})
+```
 
-  const image = document.querySelector<HTMLImageElement>('#image')!
+```ts [ThumbHash]
+import { lazyLoad } from 'unlazy'
 
-  lazyLoad(image, {
-    hash: '1QcSHQRnh493V4dIh4eXh1h4kJUI',
-    hashType: 'thumbhash'
-  })
-  ```
+const image = document.querySelector<HTMLImageElement>('#image')!
+
+lazyLoad(image, {
+  hash: '1QcSHQRnh493V4dIh4eXh1h4kJUI',
+  hashType: 'thumbhash',
+})
+```
 :::
 
 ### Disabling Hash Decoding
@@ -89,7 +91,7 @@ To disable hash decoding altogether, pass `false` to the `hash` option. This dis
 import { lazyLoad } from 'unlazy'
 
 lazyLoad(undefined, {
-  hash: false
+  hash: false,
 })
 ```
 
@@ -105,7 +107,7 @@ Hash-based placeholders are convenient when you only have a compact string on ha
   width="1200"
   height="800"
   loading="lazy"
->
+/>
 ```
 
 When no `data-blurhash` or `data-thumbhash` attribute is present on the image, unlazy leaves `src` alone. The browser decodes the placeholder natively, and no library code runs on the placeholder path. To also drop the hash decoders from your bundle, set [`__UNLAZY_HASH_DECODING__`](/advanced/build-flags#disable-hash-decoding) to `false`.
@@ -115,8 +117,22 @@ When no `data-blurhash` or `data-thumbhash` attribute is present on the image, u
 Once an image with a given placeholder URL has loaded, the browser serves that URL from memory and fires `load` at once on every image that gets it later – after a client-side navigation, in an infinite scroll, or in a component mounted later. unlazy reads that `load` as the image nearing the viewport, so an off-screen image loads its real source right away. Append a fragment that differs per image:
 
 ```html
-<img src="data:image/webp;base64,UklGRi...#1" data-src="first.jpg" loading="lazy" alt="" width="1200" height="800">
-<img src="data:image/webp;base64,UklGRi...#2" data-src="second.jpg" loading="lazy" alt="" width="1200" height="800">
+<img
+  src="data:image/webp;base64,UklGRi...#1"
+  data-src="first.jpg"
+  loading="lazy"
+  alt=""
+  width="1200"
+  height="800"
+/>
+<img
+  src="data:image/webp;base64,UklGRi...#2"
+  data-src="second.jpg"
+  loading="lazy"
+  alt=""
+  width="1200"
+  height="800"
+/>
 ```
 
 Placeholders that `lazyLoad` decodes from a hash, and its default placeholder, already carry a unique fragment.

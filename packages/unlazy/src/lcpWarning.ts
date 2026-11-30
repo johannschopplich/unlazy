@@ -5,8 +5,7 @@ interface LargestContentfulPaint extends PerformanceEntry {
 let isInstalled = false
 
 export function installLcpWarning(): void {
-  if (isInstalled)
-    return
+  if (isInstalled) return
 
   isInstalled = true
 
@@ -14,16 +13,15 @@ export function installLcpWarning(): void {
     const observer = new PerformanceObserver((entries) => {
       for (const entry of entries.getEntries()) {
         const element = (entry as LargestContentfulPaint).element as HTMLImageElement | null
-        if (!element || element.tagName !== 'IMG')
-          continue
+        if (!element || element.tagName !== 'IMG') continue
 
         const isLazy = element.loading === 'lazy'
         const hasDataSrc = element.hasAttribute('data-src') || element.hasAttribute('data-srcset')
 
         if (isLazy || hasDataSrc) {
           console.warn(
-            '[unlazy] LCP element is configured for lazy loading. '
-            + 'Set `loading="eager"` to improve Largest Contentful Paint.',
+            '[unlazy] LCP element is configured for lazy loading. ' +
+              'Set `loading="eager"` to improve Largest Contentful Paint.',
             element,
           )
         }
@@ -32,8 +30,7 @@ export function installLcpWarning(): void {
 
     // Safari supports this entry type only from 26.2.
     observer.observe({ type: 'largest-contentful-paint', buffered: true })
-  }
-  catch {
+  } catch {
     // No-op: progressive enhancement.
   }
 }

@@ -2,7 +2,8 @@ export const BLURHASH = 'LKO2:N%2Tw=w]~RBVZRi};RPxuwH'
 export const THUMBHASH = '1QcSHQRnh493V4dIh4eXh1h4kJUI'
 
 // 1x1 transparent PNG.
-export const TINY_PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
+export const TINY_PNG =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
 
 export const IMAGE_ROUTE = '/__image__/'
 export const IMAGE_REQUESTS_ROUTE = '/__image-requests__/'
@@ -14,10 +15,11 @@ export interface ImageRequest {
 /**
  * Returns a fresh absolute URL served by the `imageServer` test plugin.
  */
-export function createImageUrl(query: { status?: '404', failAfter?: string, delay?: string } = {}): string {
+export function createImageUrl(
+  query: { status?: '404'; failAfter?: string; delay?: string } = {},
+): string {
   const url = new URL(`${IMAGE_ROUTE}${crypto.randomUUID()}`, location.href)
-  for (const [key, value] of Object.entries(query))
-    url.searchParams.set(key, value)
+  for (const [key, value] of Object.entries(query)) url.searchParams.set(key, value)
   return url.href
 }
 
@@ -37,7 +39,7 @@ export async function fetchImageRequests(url: string): Promise<ImageRequest[]> {
  */
 export function recordDataSourceWrites(target: Node): MutationRecord[] {
   const records: MutationRecord[] = []
-  new MutationObserver(entries => records.push(...entries)).observe(target, {
+  new MutationObserver((entries) => records.push(...entries)).observe(target, {
     subtree: true,
     attributeFilter: ['data-src', 'data-srcset'],
   })
@@ -54,8 +56,7 @@ export function recordSourceValues(image: HTMLImageElement): () => (string | nul
   // Each record carries the value its write replaced.
   const replacedValues: (string | null)[] = []
   const collectReplacedValues = (records: MutationRecord[]) => {
-    for (const record of records)
-      replacedValues.push(record.oldValue)
+    for (const record of records) replacedValues.push(record.oldValue)
   }
   const observer = new MutationObserver(collectReplacedValues)
   observer.observe(image, {
@@ -64,60 +65,53 @@ export function recordSourceValues(image: HTMLImageElement): () => (string | nul
   })
   return () => {
     collectReplacedValues(observer.takeRecords())
-    return [
-      ...replacedValues,
-      image.getAttribute('src'),
-    ]
+    return [...replacedValues, image.getAttribute('src')]
   }
 }
 
-export function makeLazyImg(options: {
-  dataSrc?: string
-  dataSrcset?: string
-  dataSizes?: string
-  loading?: 'lazy' | 'eager'
-  dataBlurhash?: string
-  dataThumbhash?: string
-  fetchpriority?: 'high' | 'low' | 'auto'
-  width?: number
-  height?: number
-} = {}): HTMLImageElement {
+export function makeLazyImg(
+  options: {
+    dataSrc?: string
+    dataSrcset?: string
+    dataSizes?: string
+    loading?: 'lazy' | 'eager'
+    dataBlurhash?: string
+    dataThumbhash?: string
+    fetchpriority?: 'high' | 'low' | 'auto'
+    width?: number
+    height?: number
+  } = {},
+): HTMLImageElement {
   const img = document.createElement('img')
 
   img.loading = options.loading ?? 'lazy'
 
-  if (options.dataSrc !== undefined)
-    img.dataset.src = options.dataSrc
+  if (options.dataSrc !== undefined) img.dataset.src = options.dataSrc
 
-  if (options.dataSrcset !== undefined)
-    img.dataset.srcset = options.dataSrcset
+  if (options.dataSrcset !== undefined) img.dataset.srcset = options.dataSrcset
 
-  if (options.dataSizes !== undefined)
-    img.dataset.sizes = options.dataSizes
+  if (options.dataSizes !== undefined) img.dataset.sizes = options.dataSizes
 
-  if (options.dataBlurhash !== undefined)
-    img.dataset.blurhash = options.dataBlurhash
+  if (options.dataBlurhash !== undefined) img.dataset.blurhash = options.dataBlurhash
 
-  if (options.dataThumbhash !== undefined)
-    img.dataset.thumbhash = options.dataThumbhash
+  if (options.dataThumbhash !== undefined) img.dataset.thumbhash = options.dataThumbhash
 
-  if (options.fetchpriority !== undefined)
-    img.setAttribute('fetchpriority', options.fetchpriority)
+  if (options.fetchpriority !== undefined) img.setAttribute('fetchpriority', options.fetchpriority)
 
-  if (options.width !== undefined)
-    img.width = options.width
+  if (options.width !== undefined) img.width = options.width
 
-  if (options.height !== undefined)
-    img.height = options.height
+  if (options.height !== undefined) img.height = options.height
 
   return img
 }
 
-export function makePictureImg(options: {
-  dataSrc?: string
-  sources?: { dataSrcset: string, type?: string, dataSizes?: string }[]
-  loading?: 'lazy' | 'eager'
-} = {}): {
+export function makePictureImg(
+  options: {
+    dataSrc?: string
+    sources?: { dataSrcset: string; type?: string; dataSizes?: string }[]
+    loading?: 'lazy' | 'eager'
+  } = {},
+): {
   picture: HTMLPictureElement
   img: HTMLImageElement
   sources: HTMLSourceElement[]
@@ -127,11 +121,9 @@ export function makePictureImg(options: {
     const source = document.createElement('source')
     source.dataset.srcset = dataSrcset
 
-    if (type)
-      source.type = type
+    if (type) source.type = type
 
-    if (dataSizes !== undefined)
-      source.dataset.sizes = dataSizes
+    if (dataSizes !== undefined) source.dataset.sizes = dataSizes
 
     picture.appendChild(source)
     return source
@@ -140,8 +132,7 @@ export function makePictureImg(options: {
   const img = document.createElement('img')
   img.loading = options.loading ?? 'lazy'
 
-  if (options.dataSrc !== undefined)
-    img.dataset.src = options.dataSrc
+  if (options.dataSrc !== undefined) img.dataset.src = options.dataSrc
 
   picture.appendChild(img)
 

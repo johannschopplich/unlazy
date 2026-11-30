@@ -158,7 +158,7 @@ If you ever wrote `<img loading="eager" data-src="...">` in v1, unlazy silently 
 Previously, when unlazy's off-DOM preload failed (404, decode error), the visible `<img>` never saw it – only the `onImageError` callback did. v2 dispatches a synthetic `error` event on the visible `<img>`, so native `onerror` / `@error` / `onError` now work for setting a fallback `src`:
 
 ```html
-<img loading="lazy" data-src="hero.jpg" onerror="this.src='/fallback.jpg'">
+<img loading="lazy" data-src="hero.jpg" onerror="this.src='/fallback.jpg'" />
 ```
 
 If you bind both `onImageError` and a native error listener, both fire – pick whichever surface fits your app.
@@ -167,10 +167,10 @@ If you bind both `onImageError` and a native error listener, both fire – pick 
 
 The Vue and Nuxt adapters now expose a symmetric pair of emits aligned with the core option names:
 
-| v1 | v2 |
-| --- | --- |
-| `@loaded="(image) => …"` | `@image-load="(image) => …"` |
-| – | `@image-error="(image, error) => …"` |
+| v1                       | v2                                   |
+| ------------------------ | ------------------------------------ |
+| `@loaded="(image) => …"` | `@image-load="(image) => …"`         |
+| –                        | `@image-error="(image, error) => …"` |
 
 ```diff
 - <UnLazyImage @loaded="onLoaded" />

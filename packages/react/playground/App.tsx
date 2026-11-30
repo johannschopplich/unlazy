@@ -21,7 +21,7 @@ function App() {
           width={640}
           height={427}
           style={styles.img}
-          onImageLoad={img => console.log('Image loaded:', img.src)}
+          onImageLoad={(img) => console.log('Image loaded:', img.src)}
           onImageError={(img, err) => console.error('Image error:', img.src, err)}
         />
       </section>

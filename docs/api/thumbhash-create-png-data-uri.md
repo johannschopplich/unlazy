@@ -16,7 +16,7 @@ const pngDataUri = createPngDataUri(thumbhash)
 Use the result as the `src` attribute of an `<img>` element:
 
 ```html
-<img :src="pngDataUri">
+<img :src="pngDataUri" />
 ```
 
 ## Type Declarations

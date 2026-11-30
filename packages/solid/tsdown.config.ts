@@ -6,9 +6,7 @@ export default defineConfig([
     entry: ['./src/index.tsx'],
     platform: 'neutral',
     clean: true,
-    plugins: [
-      solid(),
-    ],
+    plugins: [solid()],
   },
   // The `solid` export condition serves the JSX as written, with `jsx:
   // "preserve"` from the tsconfig, so the consumer's Solid compiler can build

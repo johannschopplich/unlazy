@@ -208,22 +208,22 @@ export interface UnLazyImageProps {
 export interface UnLazyImageAttributes {
   /** Attributes of the `<img>`, under their HTML names. */
   image: {
-    'src'?: string
-    'srcset'?: string
+    src?: string
+    srcset?: string
     'data-src'?: string
     'data-srcset'?: string
     'data-sizes'?: string
-    'loading': 'eager' | 'lazy'
+    loading: 'eager' | 'lazy'
   }
 
   /** Attributes of each `<source>`, under their HTML names and in the order of `sources`. */
   sources: {
-    'type'?: string
-    'media'?: string
-    'width'?: number
-    'height'?: number
-    'srcset'?: string
-    'sizes'?: string
+    type?: string
+    media?: string
+    width?: number
+    height?: number
+    srcset?: string
+    sizes?: string
     'data-srcset'?: string
     'data-sizes'?: string
   }[]

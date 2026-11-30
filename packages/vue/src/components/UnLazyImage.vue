@@ -26,12 +26,15 @@ const attributes = computed(() => resolveImageAttributes(props))
 const loadKey = computed(() => attributes.value.loadKey)
 
 // Runs after the patch, so it reads the `data-*` attributes of the new props.
-watch([target, loadKey], ([image], _, onCleanup) => {
-  if (!image)
-    return
+watch(
+  [target, loadKey],
+  ([image], _, onCleanup) => {
+    if (!image) return
 
-  onCleanup(lazyLoadImage(image, { ...attributes.value.lazyLoadOptions, ...outcomeCallbacks }))
-}, { flush: 'post', immediate: true })
+    onCleanup(lazyLoadImage(image, { ...attributes.value.lazyLoadOptions, ...outcomeCallbacks }))
+  },
+  { flush: 'post', immediate: true },
+)
 </script>
 
 <template>
@@ -40,15 +43,8 @@ watch([target, loadKey], ([image], _, onCleanup) => {
       v-for="(sourceAttributes, index) in attributes.sources"
       :key="index"
       v-bind="sourceAttributes"
-    >
-    <img
-      ref="target"
-      v-bind="{ ...$attrs, ...attributes.image }"
-    >
+    />
+    <img ref="target" v-bind="{ ...$attrs, ...attributes.image }" />
   </picture>
-  <img
-    v-else
-    ref="target"
-    v-bind="{ ...$attrs, ...attributes.image }"
-  >
+  <img v-else ref="target" v-bind="{ ...$attrs, ...attributes.image }" />
 </template>

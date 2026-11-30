@@ -9,10 +9,7 @@ export function createPngDataUri(hash: string): string {
 }
 
 function base64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
-  return Uint8Array.from(
-    globalThis.atob(base64UrlToBase64(base64String)),
-    x => x.charCodeAt(0),
-  )
+  return Uint8Array.from(globalThis.atob(base64UrlToBase64(base64String)), (x) => x.charCodeAt(0))
 }
 
 function base64UrlToBase64(base64Url: string): string {

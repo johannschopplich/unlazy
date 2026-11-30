@@ -8,66 +8,25 @@ export default defineConfig({
   title: ogTitle,
   description: ogDescription,
   head: [
-    [
-      'link',
-      { rel: 'icon', href: '/logo.svg', type: 'image/svg+xml' },
-    ],
-    [
-      'meta',
-      { name: 'author', content: 'Johann Schopplich' },
-    ],
-    [
-      'meta',
-      { property: 'og:type', content: 'website' },
-    ],
-    [
-      'meta',
-      { property: 'og:url', content: ogUrl },
-    ],
-    [
-      'meta',
-      { property: 'og:title', content: ogTitle },
-    ],
-    [
-      'meta',
-      { property: 'og:description', content: ogDescription },
-    ],
-    [
-      'meta',
-      { property: 'og:image', content: ogImage },
-    ],
-    [
-      'meta',
-      { name: 'twitter:title', content: ogTitle },
-    ],
-    [
-      'meta',
-      { name: 'twitter:description', content: ogDescription },
-    ],
-    [
-      'meta',
-      { name: 'twitter:image', content: ogImage },
-    ],
-    [
-      'meta',
-      { name: 'twitter:site', content: '@jschopplich' },
-    ],
-    [
-      'meta',
-      { name: 'twitter:creator', content: '@jschopplich' },
-    ],
-    [
-      'meta',
-      { name: 'twitter:card', content: 'summary_large_image' },
-    ],
+    ['link', { rel: 'icon', href: '/logo.svg', type: 'image/svg+xml' }],
+    ['meta', { name: 'author', content: 'Johann Schopplich' }],
+    ['meta', { property: 'og:type', content: 'website' }],
+    ['meta', { property: 'og:url', content: ogUrl }],
+    ['meta', { property: 'og:title', content: ogTitle }],
+    ['meta', { property: 'og:description', content: ogDescription }],
+    ['meta', { property: 'og:image', content: ogImage }],
+    ['meta', { name: 'twitter:title', content: ogTitle }],
+    ['meta', { name: 'twitter:description', content: ogDescription }],
+    ['meta', { name: 'twitter:image', content: ogImage }],
+    ['meta', { name: 'twitter:site', content: '@jschopplich' }],
+    ['meta', { name: 'twitter:creator', content: '@jschopplich' }],
+    ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
   ],
 
   appearance: 'dark',
 
   vite: {
-    plugins: [
-      UnoCSS(),
-    ],
+    plugins: [UnoCSS()],
   },
 
   themeConfig: {
@@ -87,9 +46,7 @@ export default defineConfig({
       '/advanced/': sidebarGuide(),
     },
 
-    socialLinks: [
-      { icon: 'github', link: github },
-    ],
+    socialLinks: [{ icon: 'github', link: github }],
 
     footer: {
       message: 'Released under the MIT License.',
@@ -161,15 +118,11 @@ function nav(): DefaultTheme.NavItem[] {
         },
         {
           text: 'BlurHash',
-          items: [
-            { text: 'createPngDataUri', link: '/api/blurhash-create-png-data-uri' },
-          ],
+          items: [{ text: 'createPngDataUri', link: '/api/blurhash-create-png-data-uri' }],
         },
         {
           text: 'ThumbHash',
-          items: [
-            { text: 'createPngDataUri', link: '/api/thumbhash-create-png-data-uri' },
-          ],
+          items: [{ text: 'createPngDataUri', link: '/api/thumbhash-create-png-data-uri' }],
         },
       ],
     },
@@ -230,7 +183,10 @@ function sidebarGuide(): DefaultTheme.SidebarItem[] {
         { text: 'Build Flags', link: '/advanced/build-flags' },
       ],
     },
-    { text: 'Playground', link: 'https://github.com/johannschopplich/unlazy/tree/main/packages/nuxt/playground' },
+    {
+      text: 'Playground',
+      link: 'https://github.com/johannschopplich/unlazy/tree/main/packages/nuxt/playground',
+    },
   ]
 }
 
@@ -251,15 +207,11 @@ function sidebarApi(): DefaultTheme.SidebarItem[] {
     },
     {
       text: 'BlurHash',
-      items: [
-        { text: 'createPngDataUri', link: '/api/blurhash-create-png-data-uri' },
-      ],
+      items: [{ text: 'createPngDataUri', link: '/api/blurhash-create-png-data-uri' }],
     },
     {
       text: 'ThumbHash',
-      items: [
-        { text: 'createPngDataUri', link: '/api/thumbhash-create-png-data-uri' },
-      ],
+      items: [{ text: 'createPngDataUri', link: '/api/thumbhash-create-png-data-uri' }],
     },
   ]
 }

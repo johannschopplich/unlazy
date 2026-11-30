@@ -35,11 +35,7 @@ const esmBundleBase: UserConfig = {
 export default defineConfig([
   {
     ...npmBase,
-    entry: [
-      './src/index.ts',
-      './src/blurhash.ts',
-      './src/thumbhash.ts',
-    ],
+    entry: ['./src/index.ts', './src/blurhash.ts', './src/thumbhash.ts'],
     define: noLoggingDefine,
     clean: true,
   },

@@ -6,6 +6,6 @@ export default defineConfig({
   clean: true,
   // Rolldown may drop a module-level directive from the source.
   banner: {
-    js: '\'use client\'',
+    js: "'use client'",
   },
 })

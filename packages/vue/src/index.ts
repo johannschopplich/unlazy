@@ -11,8 +11,7 @@ declare module 'vue' {
 
 const install: Plugin = {
   install(app) {
-    for (const key in components)
-      app.component(key, components[key as keyof typeof components])
+    for (const key in components) app.component(key, components[key as keyof typeof components])
   },
 }
 

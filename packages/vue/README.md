@@ -32,7 +32,7 @@ import { UnLazyImage } from '@unlazy/vue/components'
     blurhash="LKO2:N%2Tw=w]~RBVZRi};RPxuwH"
     src-set="image-320w.jpg 320w, image-640w.jpg 640w"
     auto-sizes
-    @image-load="img => console.log('Loaded:', img.src)"
+    @image-load="(img) => console.log('Loaded:', img.src)"
   />
 </template>
 ```

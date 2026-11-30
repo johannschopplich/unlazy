@@ -1,20 +1,18 @@
 import type { UnLazyImageAttributes, UnLazyImageProps } from './types'
 
-export function resolveImageAttributes(
-  {
-    src,
-    srcSet,
-    sources = [],
-    autoSizes = false,
-    blurhash,
-    thumbhash,
-    placeholderSrc,
-    placeholderSize,
-    preload = false,
-    loading,
-    lazyLoad = true,
-  }: UnLazyImageProps,
-): UnLazyImageAttributes {
+export function resolveImageAttributes({
+  src,
+  srcSet,
+  sources = [],
+  autoSizes = false,
+  blurhash,
+  thumbhash,
+  placeholderSrc,
+  placeholderSize,
+  preload = false,
+  loading,
+  lazyLoad = true,
+}: UnLazyImageProps): UnLazyImageAttributes {
   // An eager image without automatic sizes needs no script to load, so it
   // renders its real sources for the browser's preload scanner.
   const hasRealSources = loading === 'eager' && !autoSizes && lazyLoad
@@ -35,7 +33,7 @@ export function resolveImageAttributes(
         }),
     loading: loading || (isDeferred ? 'eager' : 'lazy'),
   }
-  const sourceAttributes = sources.map(source => ({
+  const sourceAttributes = sources.map((source) => ({
     type: source.type,
     media: source.media,
     width: source.width,

@@ -43,17 +43,23 @@ export function imageServer(): Plugin {
         response.setHeader('cache-control', 'no-store')
         response.setHeader('access-control-allow-origin', '*')
 
-        setTimeout(() => {
-          const failAfter = url.searchParams.get('failAfter')
-          if (url.searchParams.get('status') === '404' || (failAfter !== null && requests.length > Number(failAfter))) {
-            response.statusCode = 404
-            response.end()
-            return
-          }
+        setTimeout(
+          () => {
+            const failAfter = url.searchParams.get('failAfter')
+            if (
+              url.searchParams.get('status') === '404' ||
+              (failAfter !== null && requests.length > Number(failAfter))
+            ) {
+              response.statusCode = 404
+              response.end()
+              return
+            }
 
-          response.setHeader('content-type', 'image/png')
-          response.end(PNG)
-        }, Number(url.searchParams.get('delay') ?? 0))
+            response.setHeader('content-type', 'image/png')
+            response.end(PNG)
+          },
+          Number(url.searchParams.get('delay') ?? 0),
+        )
       })
     },
   }

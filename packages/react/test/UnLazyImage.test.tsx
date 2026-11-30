@@ -4,7 +4,12 @@ import { hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 import { expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
-import { BLURHASH, createImageUrl, fetchImageRequests, recordDataSourceWrites } from '../../unlazy/test/fixtures'
+import {
+  BLURHASH,
+  createImageUrl,
+  fetchImageRequests,
+  recordDataSourceWrites,
+} from '../../unlazy/test/fixtures'
 import { UnLazyImage } from '../src'
 
 it('loads the image and calls onImageLoad once', async () => {
@@ -14,7 +19,7 @@ it('loads the image and calls onImageLoad once', async () => {
   const image = screen.container.querySelector('img')!
 
   await expect.poll(() => onImageLoad.mock.calls.length).toBe(1)
-  await new Promise(resolve => setTimeout(resolve, 100))
+  await new Promise((resolve) => setTimeout(resolve, 100))
   expect(onImageLoad).toHaveBeenCalledOnce()
   expect(image.currentSrc).toBe(src)
 })
@@ -39,9 +44,7 @@ it('loads the new image after a sources change', async () => {
   const renderImage = (sourceSrc: string) => (
     <UnLazyImage
       src={src}
-      sources={[
-        { srcSet: sourceSrc },
-      ]}
+      sources={[{ srcSet: sourceSrc }]}
       blurhash={BLURHASH}
       onImageLoad={onImageLoad}
     />
@@ -60,9 +63,7 @@ it('loads the 32w candidate of a source with sizes 8px', async () => {
   const screen = await render(
     <UnLazyImage
       src={createImageUrl()}
-      sources={[
-        { srcSet: `${smallSrc} 32w, ${createImageUrl()} 4096w`, sizes: '8px' },
-      ]}
+      sources={[{ srcSet: `${smallSrc} 32w, ${createImageUrl()} 4096w`, sizes: '8px' }]}
     />,
   )
 
@@ -75,11 +76,9 @@ it('keeps the placeholder when a re-render passes a new onImageLoad and sources'
   const renderImage = () => (
     <UnLazyImage
       src={src}
-      sources={[
-        { type: 'image/png', srcSet: src },
-      ] satisfies UnLazySource[]}
+      sources={[{ type: 'image/png', srcSet: src }] satisfies UnLazySource[]}
       blurhash={BLURHASH}
-      onImageLoad={image => onImageLoad(image)}
+      onImageLoad={(image) => onImageLoad(image)}
     />
   )
   const screen = await render(renderImage())
@@ -100,13 +99,15 @@ it('calls no onImageLoad after unmount', async () => {
   await expect.poll(async () => (await fetchImageRequests(src)).length).toBe(1)
 
   await screen.unmount()
-  await new Promise(resolve => setTimeout(resolve, 300))
+  await new Promise((resolve) => setTimeout(resolve, 300))
 
   expect(onImageLoad).not.toHaveBeenCalled()
 })
 
 it('shows the blurhash placeholder during a preload', async () => {
-  const screen = await render(<UnLazyImage src={createImageUrl({ delay: '200' })} blurhash={BLURHASH} preload />)
+  const screen = await render(
+    <UnLazyImage src={createImageUrl({ delay: '200' })} blurhash={BLURHASH} preload />,
+  )
 
   expect(screen.container.querySelector('img')!.getAttribute('src')).toMatch(/^data:image\/png/)
 })
@@ -130,7 +131,13 @@ it('renders an eager image with src and srcset in the markup', async () => {
 
 it('marks an eager image with data-error and calls onImageError when it fails to load', async () => {
   const onImageError = vi.fn()
-  const screen = await render(<UnLazyImage src={createImageUrl({ status: '404' })} loading="eager" onImageError={onImageError} />)
+  const screen = await render(
+    <UnLazyImage
+      src={createImageUrl({ status: '404' })}
+      loading="eager"
+      onImageError={onImageError}
+    />,
+  )
 
   await expect.poll(() => onImageError.mock.calls.length).toBe(1)
   expect(screen.container.querySelector('img')!.hasAttribute('data-error')).toBe(true)
@@ -142,7 +149,7 @@ it('calls onImageLoad of an eager image that loaded before hydration', async () 
   const container = document.body.appendChild(document.createElement('div'))
   container.innerHTML = renderToString(element)
   const image = container.querySelector('img')!
-  await new Promise(resolve => image.addEventListener('load', resolve, { once: true }))
+  await new Promise((resolve) => image.addEventListener('load', resolve, { once: true }))
 
   const root = hydrateRoot(container, element)
 
@@ -153,14 +160,18 @@ it('calls onImageLoad of an eager image that loaded before hydration', async () 
 it('defers loading behind the blurhash placeholder until lazyLoad is true', async () => {
   const src = createImageUrl()
   const onImageLoad = vi.fn()
-  const screen = await render(<UnLazyImage src={src} blurhash={BLURHASH} lazyLoad={false} onImageLoad={onImageLoad} />)
+  const screen = await render(
+    <UnLazyImage src={src} blurhash={BLURHASH} lazyLoad={false} onImageLoad={onImageLoad} />,
+  )
   const image = screen.container.querySelector('img')!
-  await new Promise(resolve => setTimeout(resolve, 100))
+  await new Promise((resolve) => setTimeout(resolve, 100))
 
   expect(image.getAttribute('src')).toMatch(/^data:image\/png/)
   expect(await fetchImageRequests(src)).toEqual([])
 
-  await screen.rerender(<UnLazyImage src={src} blurhash={BLURHASH} lazyLoad onImageLoad={onImageLoad} />)
+  await screen.rerender(
+    <UnLazyImage src={src} blurhash={BLURHASH} lazyLoad onImageLoad={onImageLoad} />,
+  )
 
   await expect.poll(() => onImageLoad.mock.calls.length).toBe(1)
   expect(image.currentSrc).toBe(src)

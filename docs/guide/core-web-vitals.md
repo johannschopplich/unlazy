@@ -7,13 +7,7 @@ unlazy is opinionated about two things that touch Core Web Vitals: the LCP image
 Mark above-the-fold images `loading="eager"` and unlazy routes them through the priority path:
 
 ```html
-<img
-  loading="eager"
-  data-src="hero.jpg"
-  width="1600"
-  height="900"
-  alt="Sunset over the ocean"
->
+<img loading="eager" data-src="hero.jpg" width="1600" height="900" alt="Sunset over the ocean" />
 ```
 
 The image swaps synchronously, the viewport wait is skipped, and `fetchpriority="high"` is added if no `fetchpriority` is already set – an explicit `fetchpriority="low"` on a carousel slide is preserved. An image with a `data-src` or `data-srcset` but no `loading` attribute takes the eager path too. Eager images get no hash placeholder: the real image would replace it before it is painted. See [`lazyLoad` → How It Works](/api/lazy-load#how-it-works) for the exact behavior.

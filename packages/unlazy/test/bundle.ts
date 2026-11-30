@@ -13,9 +13,7 @@ export async function bundle(config: UserConfig, cwd: string): Promise<string> {
   })
 
   return handle.bundles
-    .flatMap(output => output.chunks)
-    .map(chunk => chunk.type === 'chunk'
-      ? chunk.code
-      : '')
+    .flatMap((output) => output.chunks)
+    .map((chunk) => (chunk.type === 'chunk' ? chunk.code : ''))
     .join('\n')
 }

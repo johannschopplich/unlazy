@@ -5,12 +5,16 @@ export default antfu({
   svelte: true,
   ignores: ['**/.svelte-kit/**'],
 })
-  .append(react({
-    files: ['packages/react/**/*.{ts,tsx}'],
-  }))
-  .append(solid({
-    files: ['packages/solid/**/*.{ts,tsx}'],
-  }))
+  .append(
+    react({
+      files: ['packages/react/**/*.{ts,tsx}'],
+    }),
+  )
+  .append(
+    solid({
+      files: ['packages/solid/**/*.{ts,tsx}'],
+    }),
+  )
   .append({
     rules: {
       // Ignore rules clashing with Oxfmt

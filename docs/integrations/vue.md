@@ -7,15 +7,17 @@ The Vue integration provides an `UnLazyImage` component for your Vue application
 Install the `@unlazy/vue` package using your favorite package manager:
 
 ::: code-group
-  ```bash [pnpm]
-  pnpm add @unlazy/vue
-  ```
-  ```bash [yarn]
-  yarn add @unlazy/vue
-  ```
-  ```bash [npm]
-  npm install @unlazy/vue
-  ```
+```bash [pnpm]
+pnpm add @unlazy/vue
+```
+
+```bash [yarn]
+yarn add @unlazy/vue
+```
+
+```bash [npm]
+npm install @unlazy/vue
+```
 :::
 
 ### Local Import
@@ -65,10 +67,10 @@ The component also accepts all standard `<img>` HTML attributes via Vue's attrib
 
 ### Emitted Events
 
-| Event | Payload | Description |
-| --- | --- | --- |
-| `image-load` | `HTMLImageElement` | Fired once when the real image finishes loading. |
-| `image-error` | `HTMLImageElement, Event` | Fired when the image fails to load. |
+| Event         | Payload                   | Description                                      |
+| ------------- | ------------------------- | ------------------------------------------------ |
+| `image-load`  | `HTMLImageElement`        | Fired once when the real image finishes loading. |
+| `image-error` | `HTMLImageElement, Event` | Fired when the image fails to load.              |
 
 A native `@error` listener falls through to the `<img>` and fires both for the browser's errors and for the synthetic `error` event unlazy dispatches when its preload fails. Use `@image-error` for the image element with a typed payload.
 
@@ -111,11 +113,6 @@ const sources: UnLazySource[] = [
 </script>
 
 <template>
-  <UnLazyImage
-    src="/hero.jpg"
-    :sources="sources"
-    :width="640"
-    :height="427"
-  />
+  <UnLazyImage src="/hero.jpg" :sources="sources" :width="640" :height="427" />
 </template>
 ```

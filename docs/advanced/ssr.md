@@ -13,7 +13,7 @@ The server emits the placeholder inline:
   loading="lazy"
   width="800"
   height="600"
->
+/>
 ```
 
 After hydration, `lazyLoad` swaps `data-src` into `src` when the image enters the viewport. Leave `data-blurhash` and `data-thumbhash` off the server-rendered `<img>`: with either present, `lazyLoad` decodes the hash again in the browser and replaces the inlined `src`.
@@ -51,7 +51,7 @@ const placeholder = createPngDataUri(props.thumbhash)
     :width="width"
     :height="height"
     loading="lazy"
-  >
+  />
 </template>
 ```
 

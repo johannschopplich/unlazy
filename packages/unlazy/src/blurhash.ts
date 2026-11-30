@@ -22,32 +22,22 @@ export interface BlurHashOptions {
 // #endregion BlurHashOptions
 
 // #region createPngDataUri
-export function createPngDataUri(
-  hash: string,
-  options?: BlurHashOptions,
-): string
+export function createPngDataUri(hash: string, options?: BlurHashOptions): string
 // #endregion createPngDataUri
 export function createPngDataUri(
   hash: string,
-  {
-    ratio = 1,
-    size = DEFAULT_PLACEHOLDER_SIZE,
-  }: BlurHashOptions = {},
+  { ratio = 1, size = DEFAULT_PLACEHOLDER_SIZE }: BlurHashOptions = {},
 ): string {
   const { width, height } = getAspectRatioDimensions(ratio, Math.min(size, MAX_PLACEHOLDER_SIZE))
   const rgba = decodeBlurHash(hash, width, height)
   return rgbaToDataUri(width, height, rgba)
 }
 
-function getAspectRatioDimensions(ratio: number, size: number): { width: number, height: number } {
+function getAspectRatioDimensions(ratio: number, size: number): { width: number; height: number } {
   const isLandscapeOrSquare = ratio >= 1
 
   return {
-    width: isLandscapeOrSquare
-      ? size
-      : Math.round(size * ratio),
-    height: isLandscapeOrSquare
-      ? Math.round(size / ratio)
-      : size,
+    width: isLandscapeOrSquare ? size : Math.round(size * ratio),
+    height: isLandscapeOrSquare ? Math.round(size / ratio) : size,
   }
 }

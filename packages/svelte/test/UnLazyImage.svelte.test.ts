@@ -3,7 +3,12 @@ import type { UnLazySource } from '../src/lib'
 import { flushSync } from 'svelte'
 import { expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-svelte'
-import { BLURHASH, createImageUrl, fetchImageRequests, recordDataSourceWrites } from '../../unlazy/test/fixtures'
+import {
+  BLURHASH,
+  createImageUrl,
+  fetchImageRequests,
+  recordDataSourceWrites,
+} from '../../unlazy/test/fixtures'
 import { UnLazyImage } from '../src/lib'
 
 it('loads the image and calls onImageLoad once', async () => {
@@ -12,7 +17,7 @@ it('loads the image and calls onImageLoad once', async () => {
   const screen = await render(UnLazyImage, { src, onImageLoad })
 
   await expect.poll(() => onImageLoad.mock.calls.length).toBe(1)
-  await new Promise(resolve => setTimeout(resolve, 100))
+  await new Promise((resolve) => setTimeout(resolve, 100))
   expect(onImageLoad).toHaveBeenCalledOnce()
   expect(screen.container.querySelector('img')!.currentSrc).toBe(src)
 })
@@ -46,7 +51,7 @@ it('defers loading behind the blurhash placeholder until lazyLoad is true', asyn
   })
   const screen = await render(UnLazyImage, props)
   const image = screen.container.querySelector('img')!
-  await new Promise(resolve => setTimeout(resolve, 100))
+  await new Promise((resolve) => setTimeout(resolve, 100))
 
   expect(image.getAttribute('src')).toMatch(/^data:image\/png/)
   expect(await fetchImageRequests(src)).toEqual([])
@@ -61,14 +66,12 @@ it('defers loading behind the blurhash placeholder until lazyLoad is true', asyn
 it('keeps the placeholder when a parent passes a new onImageLoad and sources', async () => {
   const src = createImageUrl({ delay: '300' })
   const onImageLoad = vi.fn()
-  const createSources = (): UnLazySource[] => [
-    { type: 'image/png', srcSet: src },
-  ]
+  const createSources = (): UnLazySource[] => [{ type: 'image/png', srcSet: src }]
   const props = $state<ComponentProps<typeof UnLazyImage>>({
     src,
     sources: createSources(),
     blurhash: BLURHASH,
-    onImageLoad: image => onImageLoad(image),
+    onImageLoad: (image) => onImageLoad(image),
   })
   const screen = await render(UnLazyImage, props)
   const image = screen.container.querySelector('img')!
@@ -76,7 +79,7 @@ it('keeps the placeholder when a parent passes a new onImageLoad and sources', a
   const placeholder = image.getAttribute('src')
 
   props.sources = createSources()
-  props.onImageLoad = image => onImageLoad(image)
+  props.onImageLoad = (image) => onImageLoad(image)
   flushSync()
 
   expect(image.getAttribute('src')).toBe(placeholder)
@@ -107,7 +110,7 @@ it('calls no onImageLoad after unmount', async () => {
   await expect.poll(async () => (await fetchImageRequests(src)).length).toBe(1)
 
   await screen.unmount()
-  await new Promise(resolve => setTimeout(resolve, 300))
+  await new Promise((resolve) => setTimeout(resolve, 300))
 
   expect(onImageLoad).not.toHaveBeenCalled()
 })

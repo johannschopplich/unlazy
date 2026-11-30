@@ -2,12 +2,12 @@
 
 unlazy runs from a CDN without a build step, which suits prototypes and projects without a bundler.
 
-| Build | File | When to Use |
-| --- | --- | --- |
-| Standard Global | <CdnLink name="unlazy.iife.js" /> | SSR hash decoding, exposes `UnLazy` global |
-| Standard ESM | <CdnLink name="unlazy.js" /> | SSR hash decoding, `<script type="module">` |
-| With Hashing Global | <CdnLink name="unlazy.with-hashing.iife.js" /> | Client-side hash decoding |
-| With Hashing ESM | <CdnLink name="unlazy.with-hashing.js" /> | Client-side hash decoding, ESM |
+| Build               | File                                           | When to Use                                 |
+| ------------------- | ---------------------------------------------- | ------------------------------------------- |
+| Standard Global     | <CdnLink name="unlazy.iife.js" />              | SSR hash decoding, exposes `UnLazy` global  |
+| Standard ESM        | <CdnLink name="unlazy.js" />                   | SSR hash decoding, `<script type="module">` |
+| With Hashing Global | <CdnLink name="unlazy.with-hashing.iife.js" /> | Client-side hash decoding                   |
+| With Hashing ESM    | <CdnLink name="unlazy.with-hashing.js" />      | Client-side hash decoding, ESM              |
 
 Use the standard builds if you decode hashes on the server (SSR), and the `with-hashing` builds only if you need client-side hash decoding.
 

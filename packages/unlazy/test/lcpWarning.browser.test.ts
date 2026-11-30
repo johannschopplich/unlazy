@@ -16,8 +16,7 @@ class FakePerformanceObserver {
 
   observe(options: unknown): void {
     FakePerformanceObserver.observeCalls.push(options)
-    if (FakePerformanceObserver.shouldThrow)
-      throw new Error('NotSupportedError')
+    if (FakePerformanceObserver.shouldThrow) throw new Error('NotSupportedError')
   }
 
   disconnect(): void {}
@@ -40,7 +39,9 @@ let moduleVersion = 0
 
 beforeEach(async () => {
   // `vi.resetModules` does not reset modules in browser mode, so each test imports a fresh copy.
-  ({ installLcpWarning } = await import(/* @vite-ignore */ `../src/lcpWarning.ts?t=${++moduleVersion}`) as typeof import('../src/lcpWarning'))
+  ;({ installLcpWarning } = (await import(
+    /* @vite-ignore */ `../src/lcpWarning.ts?t=${++moduleVersion}`
+  )) as typeof import('../src/lcpWarning'))
   FakePerformanceObserver.instances = []
   FakePerformanceObserver.observeCalls = []
   FakePerformanceObserver.shouldThrow = false
@@ -51,8 +52,7 @@ beforeEach(async () => {
 })
 
 afterEach(() => {
-  if (originalPO)
-    globalThis.PerformanceObserver = originalPO
+  if (originalPO) globalThis.PerformanceObserver = originalPO
   consoleWarn.mockRestore()
 })
 
@@ -72,9 +72,7 @@ describe('installLcpWarning', () => {
     const img = document.createElement('img')
     img.loading = 'lazy'
 
-    FakePerformanceObserver.instances[0]!.fire([
-      makeEntry(img),
-    ])
+    FakePerformanceObserver.instances[0]!.fire([makeEntry(img)])
 
     expect(consoleWarn).toHaveBeenCalledWith(
       expect.stringContaining('LCP element is configured for lazy loading'),
@@ -89,9 +87,7 @@ describe('installLcpWarning', () => {
     img.loading = 'eager'
     img.setAttribute('data-src', 'hero.jpg')
 
-    FakePerformanceObserver.instances[0]!.fire([
-      makeEntry(img),
-    ])
+    FakePerformanceObserver.instances[0]!.fire([makeEntry(img)])
 
     expect(consoleWarn).toHaveBeenCalled()
   })
@@ -101,9 +97,7 @@ describe('installLcpWarning', () => {
 
     const div = document.createElement('div')
 
-    FakePerformanceObserver.instances[0]!.fire([
-      makeEntry(div),
-    ])
+    FakePerformanceObserver.instances[0]!.fire([makeEntry(div)])
 
     expect(consoleWarn).not.toHaveBeenCalled()
   })

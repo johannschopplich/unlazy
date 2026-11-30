@@ -6,14 +6,13 @@ import { lazyLoad, resolveImageAttributes } from 'unlazy'
 export type { UnLazySource } from 'unlazy'
 
 interface Props
-  extends Omit<ImgHTMLAttributes<HTMLImageElement>, keyof UnLazyImageProps>,
-  UnLazyImageProps,
-  TriggerLoadOptions {}
+  extends
+    Omit<ImgHTMLAttributes<HTMLImageElement>, keyof UnLazyImageProps>,
+    UnLazyImageProps,
+    TriggerLoadOptions {}
 
 // React 18 warns about `useLayoutEffect` during server rendering.
-const useIsomorphicLayoutEffect = typeof document === 'undefined'
-  ? useEffect
-  : useLayoutEffect
+const useIsomorphicLayoutEffect = typeof document === 'undefined' ? useEffect : useLayoutEffect
 
 // eslint-disable-next-line react/no-forward-ref -- React 18 passes a `ref` to a function component only through `forwardRef`.
 export const UnLazyImage = forwardRef<HTMLImageElement, Props>((props, forwardedRef) => {
@@ -35,42 +34,40 @@ export const UnLazyImage = forwardRef<HTMLImageElement, Props>((props, forwarded
   } = props
   const targetRef = useRef<HTMLImageElement | null>(null)
   const callbacksRef = useRef({ onImageLoad, onImageError })
-  const { image, sources: sourceAttributes, lazyLoadOptions, loadKey } = resolveImageAttributes(props)
+  const {
+    image,
+    sources: sourceAttributes,
+    lazyLoadOptions,
+    loadKey,
+  } = resolveImageAttributes(props)
 
   useIsomorphicLayoutEffect(() => {
     callbacksRef.current = { onImageLoad, onImageError }
   })
 
   useEffect(() => {
-    if (!targetRef.current)
-      return
+    if (!targetRef.current) return
 
     return lazyLoad(targetRef.current, {
       ...lazyLoadOptions,
-      onImageLoad: image => callbacksRef.current.onImageLoad?.(image),
+      onImageLoad: (image) => callbacksRef.current.onImageLoad?.(image),
       onImageError: (image, error) => callbacksRef.current.onImageError?.(image, error),
     })
-  // eslint-disable-next-line react/exhaustive-deps -- `loadKey` changes with `lazyLoadOptions`, which is a new object on every render.
+    // eslint-disable-next-line react/exhaustive-deps -- `loadKey` changes with `lazyLoadOptions`, which is a new object on every render.
   }, [loadKey])
 
-  const setRefs = useCallback((image: HTMLImageElement | null) => {
-    targetRef.current = image
-    if (typeof forwardedRef === 'function')
-      forwardedRef(image)
-    else if (forwardedRef)
-      forwardedRef.current = image
-  }, [forwardedRef])
-
-  const img = (
-    <img
-      {...rest}
-      ref={setRefs}
-      {...toReactAttributes(image)}
-    />
+  const setRefs = useCallback(
+    (image: HTMLImageElement | null) => {
+      targetRef.current = image
+      if (typeof forwardedRef === 'function') forwardedRef(image)
+      else if (forwardedRef) forwardedRef.current = image
+    },
+    [forwardedRef],
   )
 
-  if (!sources?.length)
-    return img
+  const img = <img {...rest} ref={setRefs} {...toReactAttributes(image)} />
+
+  if (!sources?.length) return img
 
   return (
     <picture>

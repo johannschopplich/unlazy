@@ -11,7 +11,7 @@ const image = document.querySelector<HTMLImageElement>('.priority-image')!
 
 // Load immediately with callbacks
 const cleanup = triggerLoad(image, {
-  onImageLoad: img => console.log('Loaded:', img.src),
+  onImageLoad: (img) => console.log('Loaded:', img.src),
   onImageError: (img, error) => console.error('Failed to load:', img, error),
 })
 

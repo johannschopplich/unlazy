@@ -13,8 +13,8 @@ const MISSING_SOURCE_ERROR = 'Missing `data-src`'
 const HASH_DECODING_ERROR = 'Failed to generate'
 const PROCESS_REFERENCE = /\bprocess\b/
 
-const cdnConfigs = configs.filter(config => config.entry === './src/bundle/index.iife.ts')
-const npmConfigs = configs.filter(config => !cdnConfigs.includes(config))
+const cdnConfigs = configs.filter((config) => config.entry === './src/bundle/index.iife.ts')
+const npmConfigs = configs.filter((config) => !cdnConfigs.includes(config))
 
 let consumerDirectory: string
 let distDirectory: string
@@ -37,7 +37,10 @@ beforeAll(async () => {
   }
 
   await copyFile(join(packageDirectory, 'package.json'), join(installDirectory, 'package.json'))
-  await writeFile(join(consumerDirectory, 'consumer.js'), `import { lazyLoad } from 'unlazy'\nlazyLoad()\n`)
+  await writeFile(
+    join(consumerDirectory, 'consumer.js'),
+    `import { lazyLoad } from 'unlazy'\nlazyLoad()\n`,
+  )
 })
 
 afterAll(async () => {
@@ -97,15 +100,21 @@ describe('export conditions', () => {
   })
 })
 
-function bundleConsumer(conditionNames: string[], define?: Record<string, string>): Promise<string> {
-  return bundle({
-    entry: join(consumerDirectory, 'consumer.js'),
-    platform: 'browser',
-    define,
-    inputOptions: {
-      resolve: {
-        conditionNames: ['import', 'browser', ...conditionNames],
+function bundleConsumer(
+  conditionNames: string[],
+  define?: Record<string, string>,
+): Promise<string> {
+  return bundle(
+    {
+      entry: join(consumerDirectory, 'consumer.js'),
+      platform: 'browser',
+      define,
+      inputOptions: {
+        resolve: {
+          conditionNames: ['import', 'browser', ...conditionNames],
+        },
       },
     },
-  }, consumerDirectory)
+    consumerDirectory,
+  )
 }

@@ -14,9 +14,7 @@ function chromium(): BrowserConfigOptions {
     enabled: true,
     provider: playwright(),
     headless: true,
-    instances: [
-      { browser: 'chromium' },
-    ],
+    instances: [{ browser: 'chromium' }],
   }
 }
 
@@ -55,14 +53,15 @@ export default defineConfig({
       {
         test: {
           name: 'node',
-          include: ['packages/unlazy/test/**/*.test.ts', 'packages/{react,solid}/test/build.test.ts'],
+          include: [
+            'packages/unlazy/test/**/*.test.ts',
+            'packages/{react,solid}/test/build.test.ts',
+          ],
           exclude: ['packages/unlazy/test/**/*.browser.test.ts'],
         },
       },
       {
-        plugins: [
-          imageServer(),
-        ],
+        plugins: [imageServer()],
         test: {
           name: 'browser',
           include: ['packages/unlazy/test/**/*.browser.test.ts'],
@@ -70,10 +69,7 @@ export default defineConfig({
         },
       },
       ...adapters.map(({ name, plugin, setupFiles }) => ({
-        plugins: [
-          imageServer(),
-          plugin,
-        ],
+        plugins: [imageServer(), plugin],
         root: `packages/${name}`,
         resolve: {
           alias: unlazySource,
