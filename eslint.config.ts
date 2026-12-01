@@ -2,6 +2,7 @@ import antfu, { react, solid } from '@antfu/eslint-config'
 
 export default antfu({
   stylistic: false,
+  vue: true,
   svelte: true,
   ignores: ['**/.svelte-kit/**'],
 })
