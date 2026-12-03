@@ -46,11 +46,11 @@ cleanup()
 
 ## How It Works
 
-1. **Eager images get the priority path.** For images not marked `loading="lazy"`:
+1. **Eager images**, those not marked `loading="lazy"`, get the priority path:
    - `data-src` / `data-srcset` swap into `src` / `srcset` immediately.
    - `fetchpriority="high"` is set if no value is already present.
    - No hash placeholder is decoded, since the real image would replace it before it is painted.
 2. **Crawlers** get the same immediate swap without a hash placeholder, so [search engines](/guide/seo-considerations) see the real image.
 3. **Lazy images** get a blurry placeholder from [hash-based placeholders](/guide/placeholders) (BlurHash / ThumbHash) if applicable, and `data-sizes="auto"` is expanded to a real `sizes` value. With `preload: true`, they load right away behind that placeholder.
-4. **Viewport timing is handled by the browser** via the native `loading="lazy"` attribute – lazy images are swapped to their real sources when the browser fetches them.
-5. **In development builds**, unlazy warns if your LCP element is configured for lazy loading. See the [Core Web Vitals guide](/guide/core-web-vitals).
+4. **Viewport timing** is handled by the browser via the native `loading="lazy"` attribute – lazy images are swapped to their real sources when the browser fetches them.
+5. **Development builds** warn if your LCP element is configured for lazy loading. See the [Core Web Vitals guide](/guide/core-web-vitals).

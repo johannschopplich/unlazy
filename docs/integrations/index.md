@@ -88,6 +88,6 @@ image.addEventListener('error', handleOutcome)
 
 To take the same props as the official components, pass them to `resolveImageAttributes`. `UnLazyImageAttributes` types its result:
 
-- `image` and `sources`, the attributes of the `<img>` and of every `<source>`, under their HTML names.
-- `lazyLoadOptions`, to pass to `lazyLoad` next to your `onImageLoad` and `onImageError`.
-- `loadKey`, a string of everything that decides how the image loads. Run `lazyLoad` again when it changes instead of on every new props object, so an inline `sources` array does not reload the image.
+- **`image` / `sources`** – the attributes of the `<img>` and of every `<source>`, under their HTML names.
+- **`lazyLoadOptions`** – options to pass to `lazyLoad` next to your `onImageLoad` and `onImageError`.
+- **`loadKey`** – a string of everything that decides how the image loads. Run `lazyLoad` again when it changes instead of on every new props object, so an inline `sources` array does not reload the image.

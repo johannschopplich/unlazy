@@ -38,9 +38,9 @@ This flag only removes hash decoding from `lazyLoad`. `createPlaceholderFromHash
 
 The development build of `unlazy` logs configuration mistakes to the console:
 
-- **Missing `data-src` / `data-srcset` error**: an image passed to `lazyLoad` has neither these attributes nor a `src` or `srcset`.
-- **Hash decoder failure error**: a BlurHash or ThumbHash string cannot be decoded.
-- **Largest Contentful Paint warning**: the LCP element is still configured for lazy loading.
+- **Missing `data-src` / `data-srcset` error** – an image passed to `lazyLoad` has neither these attributes nor a `src` or `srcset`.
+- **Hash decoder failure error** – a BlurHash or ThumbHash string cannot be decoded.
+- **Largest Contentful Paint warning** – the LCP element is still configured for lazy loading.
 
 Your bundler or runtime picks this build when it resolves the `development` export condition:
 
