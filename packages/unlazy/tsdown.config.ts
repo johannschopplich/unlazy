@@ -67,4 +67,14 @@ export default defineConfig([
     define: { ...noLoggingDefine, __UNLAZY_HASH_DECODING__: 'true' },
     outputOptions: { entryFileNames: 'unlazy.with-hashing.js' },
   },
+  // A script without exports needs no global name.
+  {
+    entry: './src/bundle/inlineDecoder.iife.ts',
+    format: 'iife',
+    platform: 'browser',
+    minify: true,
+    clean: false,
+    dts: false,
+    outputOptions: { entryFileNames: 'unlazy.inline-decoder.iife.js' },
+  },
 ])

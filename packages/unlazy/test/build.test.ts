@@ -13,7 +13,7 @@ const MISSING_SOURCE_ERROR = 'Missing `data-src`'
 const HASH_DECODING_ERROR = 'Failed to generate'
 const PROCESS_REFERENCE = /\bprocess\b/
 
-const cdnConfigs = configs.filter((config) => config.entry === './src/bundle/index.iife.ts')
+const cdnConfigs = configs.filter((config) => config.platform === 'browser')
 const npmConfigs = configs.filter((config) => !cdnConfigs.includes(config))
 
 let consumerDirectory: string
@@ -67,7 +67,7 @@ describe('build output', () => {
   })
 
   it('strips the dev logs from every CDN build', async () => {
-    expect(cdnConfigs).toHaveLength(4)
+    expect(cdnConfigs).toHaveLength(5)
 
     for (const config of cdnConfigs) {
       const code = await bundle(config, packageDirectory)

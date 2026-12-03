@@ -1,3 +1,4 @@
+export * from './fragment'
 export * from './png'
 
 export const isSSR = typeof window === 'undefined'

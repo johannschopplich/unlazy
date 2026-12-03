@@ -23,7 +23,9 @@
     "responsive",
     "thumbhash"
   ],
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/unlazy.inline-decoder.iife.js"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -38,6 +40,7 @@
       "types": "./dist/thumbhash.d.ts",
       "default": "./dist/thumbhash.js"
     },
+    "./inline-decoder": "./dist/unlazy.inline-decoder.iife.js",
     "./package.json": "./package.json"
   },
   "unpkg": "./dist/unlazy.iife.js",
@@ -48,7 +51,7 @@
   "scripts": {
     "build": "tsdown",
     "test:types": "tsc",
-    "test:build": "publint --strict && attw --pack --profile esm-only"
+    "test:build": "publint --strict && attw --pack --profile esm-only --exclude-entrypoints inline-decoder"
   },
   "devDependencies": {
     "fast-blurhash": "catalog:",

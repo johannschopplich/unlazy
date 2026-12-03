@@ -8,7 +8,7 @@ import { createPngDataUri as createPngDataUriFromBlurHash } from './blurhash'
 import { DEFAULT_IMAGE_PLACEHOLDER, DEFAULT_PLACEHOLDER_SIZE } from './constants'
 import { installLcpWarning } from './lcpWarning'
 import { createPngDataUri as createPngDataUriFromThumbHash } from './thumbhash'
-import { debounce, isCrawler, toElementArray } from './utils'
+import { debounce, isCrawler, toElementArray, withUniqueFragment } from './utils'
 
 // Build-time flags, replaced by the build or by the consumer's bundler.
 declare const __UNLAZY_LOGGING__: boolean | undefined
@@ -28,7 +28,6 @@ const swapStates = new WeakMap<HTMLImageElement, PendingSwap | 'settled'>()
 // stays silent, even after a resize selects another `srcset` candidate.
 const reportedSources = new WeakMap<HTMLImageElement, string>()
 const PRELOAD_ATTRIBUTES = ['referrerpolicy', 'crossorigin', 'fetchpriority', 'decoding'] as const
-let placeholderCount = 0
 
 // #region lazyLoad
 export function lazyLoad<T extends HTMLImageElement>(
@@ -603,16 +602,6 @@ function isDescendantOfPicture(
   element: HTMLElement,
 ): element is HTMLElement & { parentElement: HTMLPictureElement } {
   return element.parentElement?.tagName.toLowerCase() === 'picture'
-}
-
-/**
- * Appends a fragment that no other generated placeholder carries. Browsers
- * serve a URL that already loaded in the document from memory and fire `load`
- * at once, even for an off-screen lazy image, which would start loading the
- * real image right away.
- */
-function withUniqueFragment(placeholder: string): string {
-  return `${placeholder}#${++placeholderCount}`
 }
 
 function noop() {}
