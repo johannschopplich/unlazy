@@ -26,7 +26,7 @@ export default defineConfig({
 
 ## Disable Hash Decoding
 
-unlazy includes [BlurHash](/guide/placeholders#blurhash) and [ThumbHash](/guide/placeholders#thumbhash) decoding algorithms (from the `fast-blurhash` and `thumbhash` packages). If your project doesn't decode hashes in the browser, set `__UNLAZY_HASH_DECODING__` to `false`. Default is `true`.
+unlazy includes [BlurHash](/guide/placeholders#blurhash) and [ThumbHash](/guide/placeholders#thumbhash) decoding algorithms (from the `fast-blurhash` and `thumbhash` packages). If `lazyLoad()` decodes no hashes – because the server or the [inline decoder](/guide/placeholders#decoding-while-the-html-parses) sets every placeholder – set `__UNLAZY_HASH_DECODING__` to `false`. Default is `true`.
 
 The bundler then removes the hash-related code paths in `lazyLoad()` and both decoding libraries from the final bundle.
 

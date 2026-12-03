@@ -2,14 +2,15 @@
 
 unlazy runs from a CDN without a build step, which suits prototypes and projects without a bundler.
 
-| Build               | File                                           | When to Use                                 |
-| ------------------- | ---------------------------------------------- | ------------------------------------------- |
-| Standard Global     | <CdnLink name="unlazy.iife.js" />              | SSR hash decoding, exposes `UnLazy` global  |
-| Standard ESM        | <CdnLink name="unlazy.js" />                   | SSR hash decoding, `<script type="module">` |
-| With Hashing Global | <CdnLink name="unlazy.with-hashing.iife.js" /> | Client-side hash decoding                   |
-| With Hashing ESM    | <CdnLink name="unlazy.with-hashing.js" />      | Client-side hash decoding, ESM              |
+| Build               | File                                             | When to Use                                                                                                         |
+| ------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| Standard Global     | <CdnLink name="unlazy.iife.js" />                | SSR hash decoding, exposes `UnLazy` global                                                                          |
+| Standard ESM        | <CdnLink name="unlazy.js" />                     | SSR hash decoding, `<script type="module">`                                                                         |
+| With Hashing Global | <CdnLink name="unlazy.with-hashing.iife.js" />   | Client-side hash decoding                                                                                           |
+| With Hashing ESM    | <CdnLink name="unlazy.with-hashing.js" />        | Client-side hash decoding, ESM                                                                                      |
+| Inline Decoder      | <CdnLink name="unlazy.inline-decoder.iife.js" /> | ThumbHash decoding [while the HTML parses](/guide/placeholders#decoding-while-the-html-parses), inlined in `<head>` |
 
-Use the standard builds if you decode hashes on the server (SSR), and the `with-hashing` builds only if you need client-side hash decoding.
+Use the standard builds if the server or the [inline decoder](/guide/placeholders#decoding-while-the-html-parses) sets the placeholders, and the `with-hashing` builds only if `lazyLoad` decodes hashes in the browser.
 
 ## Auto-Initialization
 

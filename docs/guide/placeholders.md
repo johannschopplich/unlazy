@@ -23,6 +23,8 @@ Client-side decoding requires including the hash decoding library in your JavaSc
 
 Server-side decoding generates PNG data URIs on the server and embeds them in the HTML, so the placeholder is visible on first paint. The client bundle only gets smaller once you also [disable hash decoding](/advanced/build-flags#disable-hash-decoding). The BlurHash [`createPngDataUri`](/api/blurhash-create-png-data-uri) and ThumbHash [`createPngDataUri`](/api/thumbhash-create-png-data-uri) functions create the data URI from a hash string; for the markup to emit and a full recipe, see [Server-Side Rendering](/advanced/ssr).
 
+Each data URI adds about 6 KB to the HTML at the default size, where a ThumbHash takes about 30 characters. For markup that no framework hydrates, the [inline decoder](#decoding-while-the-html-parses) decodes the ThumbHash while the HTML parses, so the HTML carries only the hash and the placeholder still shows on first paint.
+
 ## Client-Side Decoding
 
 ### Using `data-` Attributes
@@ -95,6 +97,78 @@ lazyLoad(undefined, {
 })
 ```
 
+## Decoding While the HTML Parses
+
+`unlazy/inline-decoder` is a script of 1.6 KB (brotli) to inline in `<head>`. It decodes the `data-thumbhash` of each `<img>` without a `src` or `srcset` as the parser inserts it, before the image first paints, so the HTML carries only the hash.
+
+::: code-group
+```html [HTML]
+<head>
+  <meta charset="utf-8" />
+  <script>
+    /* Contents of `unlazy/inline-decoder` */
+  </script>
+  <link rel="stylesheet" href="/main.css" />
+  <script src="https://unpkg.com/unlazy" defer init></script>
+</head>
+<body>
+  <img
+    loading="lazy"
+    width="800"
+    height="600"
+    data-src="image.jpg"
+    data-thumbhash="1QcSHQRnh493V4dIh4eXh1h4kJUI"
+  />
+</body>
+```
+
+```ts [Vite]
+// `vite.config.ts`
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { defineConfig } from 'vite'
+
+const inlineDecoder = readFileSync(
+  fileURLToPath(import.meta.resolve('unlazy/inline-decoder')),
+  'utf8',
+)
+
+export default defineConfig({
+  plugins: [
+    {
+      name: 'unlazy-inline-decoder',
+      transformIndexHtml: (html) =>
+        html.replace(/<meta charset[^>]*>/i, (meta) => `${meta}<script>${inlineDecoder}</script>`),
+    },
+  ],
+})
+```
+
+```astro [Astro]
+---
+import inlineDecoder from 'unlazy/inline-decoder?raw'
+---
+
+<head>
+  <meta charset="utf-8" />
+  <script set:html={inlineDecoder} />
+  <!-- Stylesheets and other head elements -->
+</head>
+```
+
+```php [PHP]
+<?php // Copy `node_modules/unlazy/dist/unlazy.inline-decoder.iife.js` to the document root. ?>
+<script><?= file_get_contents($_SERVER['DOCUMENT_ROOT'] . '/unlazy.inline-decoder.iife.js') ?></script>
+```
+:::
+
+The decoder sets the placeholder as `src` and removes `data-thumbhash` and `data-blurhash`, so `lazyLoad` keeps the placeholder until the image nears the viewport. Once the HTML has parsed, before deferred scripts run, it decodes the images it missed and stops; an image inserted later keeps its `data-thumbhash` for `lazyLoad` to decode.
+
+- **Placement** – put the script after `<meta charset>` and before the stylesheets. The HTML spec expects the charset declaration within the first 1024 bytes, and an inline script after a stylesheet halts the HTML parser until that stylesheet has loaded.
+- **Build** – load the [standard CDN build](/guide/cdn) or set [`__UNLAZY_HASH_DECODING__`](/advanced/build-flags#disable-hash-decoding) to `false` to leave the hash decoders out of `lazyLoad`. Keep hash decoding only if BlurHash images or images inserted after parsing still need `lazyLoad` to decode their hash.
+- **Hydration** – keep `data-thumbhash` off images a framework hydrates. The decoder adds a `src` and removes the hash attributes, which Vue and React report as a hydration mismatch.
+- **Content Security Policy** – allow the script with a nonce or hash in `script-src`.
+
 ## Using Your Own Placeholder
 
 Hash-based placeholders are convenient when you only have a compact string on hand, but they are not the only option. If your image pipeline already produces a tiny WebP, JPEG, or AVIF preview – as Sharp, imgix, Cloudinary, and most modern CDNs do – put that data URL, or an inline SVG dominant-color fill, directly into `src`:
@@ -135,4 +209,4 @@ Once an image with a given placeholder URL has loaded, the browser serves that U
 />
 ```
 
-Placeholders that `lazyLoad` decodes from a hash, and its default placeholder, already carry a unique fragment.
+Placeholders decoded from a hash – by `lazyLoad` or the [inline decoder](#decoding-while-the-html-parses) – and the default placeholder of `lazyLoad` already carry a unique fragment.

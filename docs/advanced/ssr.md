@@ -20,6 +20,8 @@ After hydration, `lazyLoad` swaps `data-src` into `src` when the image enters th
 
 The decoders are deterministic – the same input produces a byte-identical data URI on the server and on the client – so [Vue](https://vuejs.org/guide/scaling-up/ssr.html) and React see no hydration mismatch.
 
+Markup that no framework hydrates can carry only the ThumbHash instead and let the [inline decoder](/guide/placeholders#decoding-while-the-html-parses) decode it while the HTML parses.
+
 ::: warning
 For above-the-fold images, set `loading="eager"` even with an SSR placeholder – the LCP candidate is the real image, not the placeholder. The [dev-mode LCP warning](/guide/core-web-vitals#dev-mode-lcp-warning) catches misconfigurations.
 :::
