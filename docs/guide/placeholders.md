@@ -23,7 +23,7 @@ Client-side decoding requires including the hash decoding library in your JavaSc
 
 Server-side decoding generates PNG data URIs on the server and embeds them in the HTML, so the placeholder is visible on first paint. The client bundle only gets smaller once you also [disable hash decoding](/advanced/build-flags#disable-hash-decoding). The BlurHash [`createPngDataUri`](/api/blurhash-create-png-data-uri) and ThumbHash [`createPngDataUri`](/api/thumbhash-create-png-data-uri) functions create the data URI from a hash string; for the markup to emit and a full recipe, see [Server-Side Rendering](/advanced/ssr).
 
-As a data URI, a 4:3 placeholder adds about 4.3 KB to the HTML and a square one about 5.8 KB, where a ThumbHash takes about 30 characters. For markup that no framework hydrates, the [inline decoder](#decoding-while-the-html-parses) decodes the ThumbHash while the HTML parses, so the HTML carries only the hash and the placeholder still shows on first paint.
+Each data URI adds about 6 KB to the HTML at the default size, where a ThumbHash takes about 30 characters. For markup that no framework hydrates, the [inline decoder](#decoding-while-the-html-parses) decodes the ThumbHash while the HTML parses, so the HTML carries only the hash and the placeholder still shows on first paint.
 
 ## Client-Side Decoding
 
