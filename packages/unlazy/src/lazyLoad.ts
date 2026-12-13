@@ -59,11 +59,13 @@ export function lazyLoad<T extends HTMLImageElement>(
   // `false`, so the logs ship only there and in an import of the source.
   if (typeof __UNLAZY_LOGGING__ === 'undefined' || __UNLAZY_LOGGING__) installLcpWarning()
 
-  for (const image of toElementArray<T>(selectorsOrElements)) {
-    // Skip images already processed in a prior call so callers can safely
-    // re-invoke `lazyLoad` after dynamic DOM insertions.
-    if (processedImages.has(image)) continue
+  const images = [...new Set(toElementArray<T>(selectorsOrElements))].filter(
+    (image) => !processedImages.has(image),
+  )
 
+  if (!hold) cleanups.add(autoSizes(images, { updateOnResize: updateSizesOnResize }))
+
+  for (const image of images) {
     if (hold) {
       const shouldKeepSources =
         !hasPendingSource(image) && (image.hasAttribute('src') || image.hasAttribute('srcset'))
@@ -76,10 +78,6 @@ export function lazyLoad<T extends HTMLImageElement>(
     // Hint the browser to prioritize the fetch of above-the-fold images,
     // but respect an explicit author value if present.
     if (isEager && !image.hasAttribute('fetchpriority')) image.setAttribute('fetchpriority', 'high')
-
-    // Resolve `data-sizes="auto"` for the img and any picture-source siblings,
-    // optionally installing a single `ResizeObserver` to retrack on resize.
-    cleanups.add(autoSizes(image, { updateOnResize: updateSizesOnResize }))
 
     const shouldSwapEagerly = isEager || isCrawler
     const isSwapPending = hasPendingSource(image)
@@ -204,15 +202,21 @@ export function autoSizes<T extends HTMLImageElement | HTMLSourceElement>(
       imagePictures.add(element.parentElement)
   }
 
-  for (const element of elements) {
-    if (
-      element instanceof HTMLSourceElement &&
-      element.parentElement &&
-      imagePictures.has(element.parentElement)
-    )
-      continue
+  const rootElements = elements.filter(
+    (element) =>
+      !(
+        element instanceof HTMLSourceElement &&
+        element.parentElement &&
+        imagePictures.has(element.parentElement)
+      ),
+  )
+  const targetGroups = rootElements.map(collectAutoSizeTargets)
+  updateSizesAttributes(targetGroups.flat())
 
-    cleanups.push(observeAutoSizes(element, updateOnResize))
+  if (updateOnResize) {
+    for (const [index, element] of rootElements.entries()) {
+      if (targetGroups[index]!.some(hasAutoSizes)) cleanups.push(observeResize(element))
+    }
   }
 
   return () => {
@@ -292,17 +296,7 @@ export function reportImageOutcome(
   }
 }
 
-function observeAutoSizes(
-  element: HTMLImageElement | HTMLSourceElement,
-  updateOnResize: boolean,
-): () => void {
-  // Each call resolves the element itself plus, for an `<img>` inside a
-  // `<picture>`, every `<source data-sizes="auto">` sibling.
-  const targets = collectAutoSizeTargets(element)
-  for (const target of targets) updateSizesAttribute(target)
-
-  if (!updateOnResize || !targets.some(hasAutoSizes)) return noop
-
+function observeResize(element: HTMLImageElement | HTMLSourceElement): () => void {
   // `<source>` elements have no layout box, so observe the rendered `<img>`.
   const observedImage =
     element instanceof HTMLImageElement
@@ -310,9 +304,7 @@ function observeAutoSizes(
       : (element.parentElement?.getElementsByTagName('img')[0] ?? null)
   if (!observedImage) return noop
 
-  const update = debounce(() => {
-    for (const target of collectAutoSizeTargets(element)) updateSizesAttribute(target)
-  }, 500)
+  const update = debounce(() => updateSizesAttributes(collectAutoSizeTargets(element)), 500)
   const observer = new ResizeObserver(update)
   observer.observe(observedImage)
 
@@ -373,8 +365,9 @@ function loadImage(
   // window, so it preloads the source the visible picture selects after the swap.
   if (picture) {
     const temporaryPicture = document.createElement('picture')
-    for (const source of picture.querySelectorAll<HTMLSourceElement>('source')) {
-      updateSizesAttribute(source)
+    const sources = [...picture.querySelectorAll<HTMLSourceElement>('source')]
+    updateSizesAttributes(sources)
+    for (const source of sources) {
       const temporarySource = source.cloneNode() as HTMLSourceElement
       if (source.dataset.srcset) temporarySource.srcset = source.dataset.srcset
       temporaryPicture.append(temporarySource)
@@ -394,7 +387,7 @@ function loadImage(
     // even once the preload has fetched it, in WebKit and Firefox. Switching
     // only now keeps the image lazy for a `lazyLoad` call after an early cleanup.
     if (shouldLoadEagerly) image.loading = 'eager'
-    updateSizesAttribute(image)
+    updateSizesAttributes([image])
     swapSources(image, { placeholderSource, preloadedSource: temporaryImage.currentSrc })
     stopListeningForOutcome = listenForSwapOutcome(image, { onImageLoad, onImageError })
   }
@@ -484,15 +477,21 @@ function applyHashPlaceholder(
   if (placeholder) image.src = withUniqueFragment(placeholder)
 }
 
-function updateSizesAttribute(element: HTMLImageElement | HTMLSourceElement): void {
-  if (element.dataset.sizes !== 'auto') return
+function updateSizesAttributes(elements: (HTMLImageElement | HTMLSourceElement)[]): void {
+  // A `sizes` write invalidates the layout, so every width is read before the
+  // first write instead of forcing a layout per element.
+  const widths = elements.map((element) =>
+    hasAutoSizes(element) ? getOffsetWidth(element) : undefined,
+  )
 
-  const width = getOffsetWidth(element)
-  if (!width) return
+  for (const [index, element] of elements.entries()) {
+    const width = widths[index]
+    if (!width) continue
 
-  // Same-value writes still re-run source-set selection per HTML spec.
-  const next = `${width}px`
-  if (element.sizes !== next) element.sizes = next
+    // Same-value writes still re-run source-set selection per HTML spec.
+    const next = `${width}px`
+    if (element.sizes !== next) element.sizes = next
+  }
 }
 
 function hasPendingSource(image: HTMLImageElement): boolean {
@@ -582,11 +581,13 @@ function swapPictureSources(image: HTMLImageElement): boolean {
   const picture = image.parentElement
   if (picture?.tagName.toLowerCase() !== 'picture') return false
 
+  const sources = [...picture.querySelectorAll<HTMLSourceElement>('source[data-srcset]')]
+  // Resolve `data-sizes="auto"` to a numeric pixel width before swapping
+  // `srcset` so the browser sees a final value at source-selection time.
+  updateSizesAttributes(sources)
+
   let hasSwapped = false
-  for (const source of picture.querySelectorAll<HTMLSourceElement>('source[data-srcset]')) {
-    // Resolve `data-sizes="auto"` to a numeric pixel width before swapping
-    // `srcset` so the browser sees a final value at source-selection time.
-    updateSizesAttribute(source)
+  for (const source of sources) {
     if (swapDataAttribute(source, 'srcset')) hasSwapped = true
   }
   return hasSwapped

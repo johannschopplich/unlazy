@@ -229,6 +229,32 @@ describe('lazyLoad', () => {
       expect(source.sizes).toBe('1200px')
     })
 
+    it('reads every image width before the first sizes write', () => {
+      const accesses: string[] = []
+      const sizes = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'sizes')!
+      const images = [1, 2].map(() => {
+        const img = makeLazyImg({ dataSrc: TINY_PNG, dataSizes: 'auto', loading: 'eager' })
+        Object.defineProperty(img, 'offsetWidth', {
+          get() {
+            accesses.push('read')
+            return 800
+          },
+        })
+        Object.defineProperty(img, 'sizes', {
+          get: () => sizes.get!.call(img),
+          set(value: string) {
+            accesses.push('write')
+            sizes.set!.call(img, value)
+          },
+        })
+        return img
+      })
+
+      lazyLoad(images)
+
+      expect(accesses).toEqual(['read', 'read', 'write', 'write'])
+    })
+
     it('invokes onImageLoad for eager images', async () => {
       const img = document.createElement('img')
       img.loading = 'eager'
@@ -866,6 +892,16 @@ describe('autoSizes resize tracking', () => {
       if (o.target === target) o.cb([] as unknown as ResizeObserverEntry[], {} as ResizeObserver)
     }
   }
+
+  it('observes an image listed twice in one lazyLoad call only once', () => {
+    const img = makeLazyImg({ dataSrc: TINY_PNG, dataSizes: 'auto' })
+    Object.defineProperty(img, 'offsetWidth', { value: 800, configurable: true })
+    document.body.append(img)
+
+    lazyLoad([img, img], { updateSizesOnResize: true })
+
+    expect(observers.filter((observer) => observer.target === img)).toHaveLength(1)
+  })
 
   it('retracks picture source sizes on viewport resize when updateOnResize is enabled', () => {
     const { picture, img, sources } = makePictureImg({
