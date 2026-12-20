@@ -9,7 +9,6 @@ packages:
   - packages/*
 
 allowBuilds:
-  '@parcel/watcher': true
   esbuild: true
   workerd: false
 
